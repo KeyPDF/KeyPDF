@@ -5,6 +5,8 @@ OCR for scanned pages, forms, redaction, merge/split/encrypt, PDF/A + PDF/UA,
 PostScript import/export and more, all client-side in plain JavaScript (plus a
 small Rust→WASM core).
 
+**Try it at [keypdf.net](https://keypdf.net)**, no install or signup needed.
+
 ## Run
 
 ```sh
