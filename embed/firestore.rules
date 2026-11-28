@@ -1,0 +1,50 @@
+rules_version = '2';
+// ⚠️  DO NOT PUBLISH THIS FILE IF YOU USE THE DASHBOARD/CONSOLE.
+// It DENIES all access to `apiKeys`, so the console cannot create keys
+// ("Missing or insufficient permissions"). For the dashboard + embed together,
+// publish >>> enterprise/firestore.rules <<< instead (it allows the signed-in
+// owner to create their own keys AND lets the embed bump the save counter).
+// This file is only the minimal embed-only variant for a deployment that has
+// no dashboard and manages keys some other way.
+//
+// KeyPDF enterprise — save-count tracking (embed-only variant).
+//
+// MVP posture (client-direct writes): the browser embed can ONLY create/merge
+// the `usage/{apiKey}` doc with the two metering fields, and can only PUSH the
+// counter up. It can never read usage, never touch apiKeys, never write other
+// fields. This stops casual tampering; to make counts fully un-spoofable, move
+// writes behind the metering Worker (window.KEYPDF_METER_URL) and flip the
+// usage write rule to `if false`.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Per-key save counter written by the embed. Anonymous + hostile input:
+    // one save == one +1 write, and at most one new `daily` bucket per write
+    // (stops one-shot billing inflation and document-bloat DoS).
+    match /usage/{apiKey} {
+      allow read: if false;               // dashboards read via the backend, not the browser
+      allow create: if
+        request.resource.data.keys().hasOnly(['saves', 'lastSaveAt', 'daily'])
+        && request.resource.data.saves == 1
+        && ( !('daily' in request.resource.data)
+             || (request.resource.data.daily is map && request.resource.data.daily.size() <= 1) );
+      allow update: if
+        request.resource.data.keys().hasOnly(['saves', 'lastSaveAt', 'daily'])
+        && request.resource.data.saves == resource.data.saves + 1
+        && ( !('daily' in request.resource.data)
+             || ( request.resource.data.daily is map
+                  && ( (!('daily' in resource.data) && request.resource.data.daily.size() <= 1)
+                       || ('daily' in resource.data && request.resource.data.daily.size() <= resource.data.daily.size() + 1) ) ) );
+    }
+
+    // API-key registry — never touchable from the browser (dashboard/back end only).
+    match /apiKeys/{key} {
+      allow read, write: if false;
+    }
+
+    // Everything else denied by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

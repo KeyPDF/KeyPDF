@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PDF</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #333; }
+  #pdf { width: 100%; height: 100%; border: 0; display: block; }
+  #kpPill {
+    position: fixed;
+    top: 14px;
+    right: 22px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    background: #2f6fe4;
+    color: #fff;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.35);
+    font: 600 13px/1.2 system-ui, sans-serif;
+    overflow: hidden;
+    transition: opacity .25s, transform .25s;
+  }
+  #kpPill.hidden { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+  #kpEdit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 6px 9px 14px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+  #kpEdit:hover { background: rgba(255,255,255,.14); }
+  #kpEdit img { width: 20px; height: 20px; }
+  #kpClose {
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+    padding: 9px 12px 9px 8px;
+    cursor: pointer;
+    opacity: .75;
+  }
+  #kpClose:hover { opacity: 1; }
+</style>
+</head>
+<body>
+  <iframe id="pdf" allow="fullscreen"></iframe>
+  <div id="kpPill">
+    <button id="kpEdit" title="Open this PDF in KeyPDF">
+      <img src="icon-32.png" alt="">
+      <span id="kpLabel">Edit in KeyPDF</span>
+    </button>
+    <button id="kpClose" title="Hide">✕</button>
+  </div>
+  <script src="viewer.js"></script>
+</body>
+</html>

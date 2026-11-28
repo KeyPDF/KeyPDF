@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyPDF builder demo — your UI, our engine</title>
+<style>
+  :root { --brand: #2f6fe4; }
+  * { box-sizing: border-box; }
+  body { font-family: Inter, system-ui, sans-serif; margin: 0; background: #eef1f6; color: #1f2937; }
+  header { padding: 14px 22px; background: #fff; border-bottom: 1px solid #e5e9f0; display: flex; align-items: center; gap: 14px; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 700; }
+  header h1 span { color: var(--brand); }
+  header .sub { font-size: 12px; color: #7a8395; }
+  .app { display: grid; grid-template-columns: 200px 1fr; gap: 16px; max-width: 1200px; margin: 18px auto; padding: 0 18px; }
+
+  /* Our own tool rail — none of KeyPDF's chrome, just our buttons driving it. */
+  .myrail { background: #fff; border: 1px solid #e5e9f0; border-radius: 14px; padding: 12px; height: fit-content; position: sticky; top: 18px; }
+  .myrail h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #98a2b3; margin: 6px 4px 8px; }
+  .myrail button { display: flex; align-items: center; gap: 9px; width: 100%; border: 0; background: transparent; padding: 9px 10px; border-radius: 9px; font-size: 13.5px; color: #344054; cursor: pointer; text-align: left; }
+  .myrail button:hover { background: #f2f5fa; }
+  .myrail button.on { background: color-mix(in srgb, var(--brand) 14%, #fff); color: var(--brand); font-weight: 600; }
+  .myrail .sep { height: 1px; background: #eef1f6; margin: 10px 2px; }
+  .myrail .save { background: var(--brand); color: #fff; justify-content: center; font-weight: 600; margin-top: 4px; }
+  .myrail .save:hover { filter: brightness(.96); background: var(--brand); }
+  .myrail .ghost { border: 1px solid #e0e5ee; justify-content: center; }
+
+  .stage { min-width: 0; }
+  keypdf-editor { display: block; width: 100%; height: 78vh; border: 1px solid #dce1ea; border-radius: 14px; overflow: hidden; background: #fff; }
+  .status { margin-top: 10px; font: 12.5px ui-monospace, monospace; color: #475467; min-height: 18px; }
+  .status b { color: #16a34a; }
+  .pageline { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .pageline input { width: 64px; padding: 6px 8px; border: 1px solid #dce1ea; border-radius: 8px; font-size: 13px; }
+  .pageline span { font-size: 12.5px; color: #667085; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Key<span>PDF</span> builder demo</h1>
+  <span class="sub">Your own toolbar — the editor is a headless engine driven by <code>&lt;keypdf-editor&gt;</code> methods.</span>
+</header>
+
+<div class="app">
+  <!-- YOUR UI. KeyPDF's own sidebars are hidden (no-tools / no-thumbnails). -->
+  <nav class="myrail">
+    <h2>File</h2>
+    <button class="ghost" id="btnOpen">📂 Open PDF…</button>
+    <input type="file" id="file" accept="application/pdf" hidden>
+
+    <div class="sep"></div>
+    <h2>Tools</h2>
+    <button data-tool="edit">✏️ Edit text</button>
+    <button data-tool="annotate">🖊️ Annotate</button>
+    <button data-tool="redact">▮ Redact</button>
+    <button data-tool="forms">☑️ Forms</button>
+    <button data-tool="pages">▤ Pages</button>
+
+    <div class="sep"></div>
+    <h2>Navigate</h2>
+    <div class="pageline">
+      <button class="ghost" id="prev">‹</button>
+      <input id="pageInput" type="number" min="1" value="1">
+      <span id="pageTotal">/ –</span>
+      <button class="ghost" id="next">›</button>
+    </div>
+
+    <div class="sep"></div>
+    <button class="save" id="btnSave">Save → get Blob</button>
+  </nav>
+
+  <div class="stage">
+    <keypdf-editor id="kp"
+        api-key="kp_pub_demo_builder0001"
+        src="../final.html"
+        primary-color="#2f6fe4"
+        no-tools no-thumbnails hide-branding no-download></keypdf-editor>
+    <div class="status" id="status">Booting editor…</div>
+  </div>
+</div>
+
+<script type="module" src="./keypdf-embed.js"></script>
+<script>
+  const kp = document.getElementById('kp');
+  const status = document.getElementById('status');
+  const say = (html) => status.innerHTML = html;
+
+  kp.ready().then(async () => {
+    say('Editor ready. Open a PDF to begin.');
+    try { document.getElementById('pageTotal').textContent = '/ ' + (await kp.getPageCount()); } catch (_) {}
+  });
+
+  // Open a local file through OUR button (not KeyPDF's).
+  document.getElementById('btnOpen').onclick = () => document.getElementById('file').click();
+  document.getElementById('file').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    say('Loading ' + f.name + '…');
+    await kp.load(f);
+    document.getElementById('pageTotal').textContent = '/ ' + (await kp.getPageCount());
+    say('Loaded <b>' + f.name + '</b>.');
+  };
+
+  // Tool buttons drive setTool().
+  document.querySelectorAll('[data-tool]').forEach(btn => {
+    btn.onclick = async () => {
+      document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b === btn));
+      await kp.setTool(btn.dataset.tool);
+    };
+  });
+
+  // Page nav.
+  const pageInput = document.getElementById('pageInput');
+  document.getElementById('prev').onclick = () => { pageInput.value = Math.max(1, (+pageInput.value || 1) - 1); kp.goToPage(pageInput.value); };
+  document.getElementById('next').onclick = () => { pageInput.value = (+pageInput.value || 1) + 1; kp.goToPage(pageInput.value); };
+  pageInput.onchange = () => kp.goToPage(pageInput.value);
+
+  // Save → Blob handed to us. Here we just download it, but a real host would
+  // upload it, attach it, POST it to an API, etc.
+  document.getElementById('btnSave').onclick = async () => {
+    say('Exporting…');
+    const blob = await kp.save();               // Blob, no forced download
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = blob.name || 'edited.pdf'; a.click();
+    URL.revokeObjectURL(url);
+    say('<b>Saved</b> — got a ' + Math.round(blob.size / 1024) + ' KB Blob back (your app decides what to do with it).');
+  };
+
+  // The element also emits keypdf-saved with the blob when the user hits any
+  // in-app Save (belt and suspenders).
+  kp.addEventListener('keypdf-saved', (e) => {
+    if (e.detail && e.detail.blob) say('<b>keypdf-saved</b> → ' + Math.round(e.detail.blob.size / 1024) + ' KB Blob');
+  });
+</script>
+</body>
+</html>

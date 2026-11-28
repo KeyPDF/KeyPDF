@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyPDF Enterprise — embed a PDF editor on your site</title>
+<meta name="description" content="Add a full, private, in-browser PDF editor to your own website with one tag. Customize the layout, generate an API key, and track usage.">
+
+<style>
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#1f2937;background:#fff;line-height:1.6}
+  a{color:#2f6fe4;text-decoration:none}
+  .nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:#fff;border-bottom:1px solid #e7eaef}
+  .brand{font-weight:800;font-size:17px;letter-spacing:-.01em;color:#1f2937}.brand span{color:#2f6fe4}.brand small{font-weight:600;color:#8a94a6;font-size:12px;margin-left:6px}
+  .nav-actions{display:flex;gap:10px;align-items:center}
+  .btn{display:inline-block;padding:9px 18px;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer;border:0}
+  .btn-primary{background:#2f6fe4;color:#fff}.btn-primary:hover{background:#2563eb}
+  .btn-ghost{background:transparent;border:1px solid #d9dde3;color:#1f2937}.btn-ghost:hover{border-color:#2f6fe4;color:#2f6fe4}
+  .hero{max-width:900px;margin:0 auto;padding:72px 24px 40px;text-align:center}
+  h1{font-size:clamp(30px,5vw,46px);line-height:1.12;letter-spacing:-.02em;margin:0 0 18px}
+  .hero p{font-size:18px;color:#3f4a5c;max-width:640px;margin:0 auto 28px}
+  .snippet{max-width:760px;margin:36px auto;text-align:left;background:#0f172a;color:#e6eaf0;border-radius:12px;padding:18px 20px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+  .snippet .t{color:#7dd3fc}.snippet .a{color:#fca5a5}.snippet .v{color:#bef264}
+  .grid{max-width:980px;margin:56px auto;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:#f7f8fa;border:1px solid #e7eaef;border-radius:12px;padding:20px}
+  .card h3{margin:0 0 6px;font-size:16px}.card p{margin:0;color:#3f4a5c;font-size:14px}
+  .steps{max-width:760px;margin:48px auto;padding:0 24px}
+  .steps h2{font-size:24px;letter-spacing:-.01em}
+  .steps ol{padding-left:22px}.steps li{margin:8px 0;color:#3f4a5c}
+  .footer{border-top:1px solid #e7eaef;margin-top:64px;padding:24px;text-align:center;color:#8a94a6;font-size:13px}
+  .footer a{color:#2f6fe4}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="brand">Key<span>PDF</span> <small>Enterprise</small></div>
+  <div class="nav-actions" id="navActions">
+    <a class="btn btn-ghost" href="./pricing.html">Pricing</a>
+    <a class="btn btn-ghost" href="./dashboard.html">Sign in</a>
+    <a class="btn btn-primary" href="./dashboard.html">Get started</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>Put a private PDF editor on your site.<br>One tag.</h1>
+  <p>KeyPDF Enterprise embeds the full KeyPDF editor into your product — edit,
+     annotate, redact, fill forms, reorder pages — all in the user's browser.
+     No uploads, no servers. Customize the layout, generate an API key, and
+     track usage.</p>
+  <a class="btn btn-primary" href="./dashboard.html" style="font-size:16px;padding:13px 30px">Create your API key</a>
+
+  <div class="snippet">
+<span class="t">&lt;script</span> <span class="a">type</span>=<span class="v">"module"</span> <span class="a">src</span>=<span class="v">"https://keypdf.net/embed/keypdf-embed.js"</span><span class="t">&gt;&lt;/script&gt;</span>
+
+<span class="t">&lt;keypdf-editor</span>
+    <span class="a">api-key</span>=<span class="v">"kp_pub_xxx"</span>
+    <span class="a">primary-color</span>=<span class="v">"#2f6fe4"</span>
+    <span class="a">features</span>=<span class="v">"edit,annotate,redact,pages"</span>
+    <span class="a">corner-radius</span>=<span class="v">"10"</span>
+    <span class="a">style</span>=<span class="v">"width:100%;height:800px"</span><span class="t">&gt;&lt;/keypdf-editor&gt;</span>
+  </div>
+</header>
+
+<section class="grid">
+  <div class="card"><h3>Build your layout</h3><p>Canvas is always there. Turn the tool sidebar and thumbnail rail on or off, choose which tools appear, set corner radius and icon color.</p></div>
+  <div class="card"><h3>100% in-browser</h3><p>Every document is parsed, edited and saved on the user's device. Nothing is uploaded — safe to embed even for sensitive files.</p></div>
+  <div class="card"><h3>Track usage</h3><p>Every save is counted against your API key. See totals per key in your dashboard.</p></div>
+  <div class="card"><h3>Your brand</h3><p>Recolor the accent, hide the KeyPDF wordmark, and match your product's look.</p></div>
+</section>
+
+<section class="steps">
+  <h2>How it works</h2>
+  <ol>
+    <li><b>Sign in</b> and generate an API key (scoped to your domains).</li>
+    <li><b>Paste the embed snippet</b> with your key into your page.</li>
+    <li><b>Customize</b> the layout and colors via attributes.</li>
+    <li><b>Watch saves</b> add up in your dashboard.</li>
+  </ol>
+  <a class="btn btn-primary" href="./dashboard.html">Go to dashboard →</a>
+</section>
+
+<div class="footer">
+  © 2026 KeyPDF · <a href="https://keypdf.net">keypdf.net</a> ·
+  <a href="./pricing.html">Pricing</a> ·
+  <a href="https://keypdf.net/privacy.html">Privacy</a> ·
+  <a href="https://keypdf.net/terms-of-service.html">Terms</a><br>
+  Compare: <a href="./keypdf-vs-apryse.html">KeyPDF vs Apryse</a> ·
+  <a href="./keypdf-vs-nutrient.html">KeyPDF vs Nutrient (PSPDFKit)</a> ·
+  <a href="./pdf-sdk-alternatives.html">PDF SDK alternatives</a>
+</div>
+
+<script type="module">
+  // Reflect auth state in the nav (Sign in → Dashboard when logged in).
+  import { auth, onAuthStateChanged } from './firebase-init.js';
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      document.getElementById('navActions').innerHTML =
+        '<a class="btn btn-ghost" href="./pricing.html">Pricing</a>' +
+        '<a class="btn btn-primary" href="./dashboard.html">Open dashboard</a>';
+    }
+  });
+</script>
+</body>
+</html>

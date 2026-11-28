@@ -1,0 +1,4 @@
+Round molar mass to the 10th's place (ex 12.1 g/mol)
+Round answer to the nearest 100ths place (ex 12.11 g NaOH)
+1. What is the mass of 8.5 moles of diphosphorus pentoxide, P2O5?
+Molar Mass: 142 g/mol

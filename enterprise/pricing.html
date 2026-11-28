@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyPDF Enterprise — Pricing</title>
+<meta name="description" content="Public, self-serve pricing for the embeddable KeyPDF editor. Start free, upgrade from the dashboard — no sales calls, no license servers.">
+
+<!-- DRAFT PRICES: $29 / $99 are placeholders to finalize before launch — edit
+     the two .price values and the saves quotas in the table below. -->
+<style>
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#1f2937;background:#fff;line-height:1.6}
+  a{color:#2f6fe4;text-decoration:none}
+  .nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:#fff;border-bottom:1px solid #e7eaef}
+  .brand{font-weight:800;font-size:17px;letter-spacing:-.01em;color:#1f2937}.brand span{color:#2f6fe4}.brand small{font-weight:600;color:#8a94a6;font-size:12px;margin-left:6px}
+  .nav-actions{display:flex;gap:10px;align-items:center}
+  .btn{display:inline-block;padding:9px 18px;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer;border:0}
+  .btn-primary{background:#2f6fe4;color:#fff}.btn-primary:hover{background:#2563eb}
+  .btn-ghost{background:transparent;border:1px solid #d9dde3;color:#1f2937}.btn-ghost:hover{border-color:#2f6fe4;color:#2f6fe4}
+  .hero{max-width:820px;margin:0 auto;padding:64px 24px 8px;text-align:center}
+  h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px}
+  .hero p{font-size:17px;color:#3f4a5c;max-width:620px;margin:0 auto}
+  .beta{max-width:760px;margin:26px auto 0;padding:12px 18px;border:1px solid #bfd7ff;background:#eef4ff;border-radius:12px;color:#1e3a8a;font-size:14px;text-align:center}
+  .tiers{max-width:1020px;margin:44px auto 0;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:stretch}
+  .tier{background:#f7f8fa;border:1px solid #e7eaef;border-radius:14px;padding:26px 24px;display:flex;flex-direction:column}
+  .tier.hot{border-color:#2f6fe4;box-shadow:0 8px 30px rgba(47,111,228,.12);position:relative}
+  .tier.hot .flag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#2f6fe4;color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 12px;border-radius:20px}
+  .tier h2{margin:0;font-size:18px}
+  .price{font-size:38px;font-weight:800;letter-spacing:-.02em;margin:10px 0 2px}
+  .price small{font-size:14px;font-weight:600;color:#8a94a6}
+  .per{color:#8a94a6;font-size:13px;margin:0 0 16px}
+  .tier ul{list-style:none;margin:0 0 22px;padding:0;font-size:14px;color:#3f4a5c}
+  .tier li{padding:5px 0 5px 26px;position:relative}
+  .tier li::before{content:"✓";position:absolute;left:2px;color:#16a34a;font-weight:700}
+  .tier li.na{color:#a6aeba}.tier li.na::before{content:"—";color:#c4cad3}
+  .tier .cta{margin-top:auto;text-align:center}
+  .ent{max-width:1020px;margin:20px auto 0;padding:0 24px}
+  .ent .inner{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:#0f172a;color:#e6eaf0;border-radius:14px;padding:22px 26px}
+  .ent h2{margin:0 0 4px;font-size:18px}.ent p{margin:0;font-size:14px;color:#b6c2d6}
+  .cmp{max-width:920px;margin:56px auto 0;padding:0 24px}
+  .cmp h2{font-size:24px;letter-spacing:-.01em;text-align:center;margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+  th,td{padding:10px 12px;border-bottom:1px solid #e7eaef;text-align:center}
+  th:first-child,td:first-child{text-align:left}
+  th{color:#8a94a6;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  td .y{color:#16a34a;font-weight:700}td .n{color:#c4cad3}
+  .faq{max-width:760px;margin:56px auto;padding:0 24px}
+  .faq h2{font-size:24px;letter-spacing:-.01em;text-align:center}
+  .faq h3{font-size:15.5px;margin:22px 0 4px}
+  .faq p{margin:0;color:#3f4a5c;font-size:14.5px}
+  .footer{border-top:1px solid #e7eaef;margin-top:64px;padding:24px;text-align:center;color:#8a94a6;font-size:13px}
+  .footer a{color:#2f6fe4}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="brand">Key<span>PDF</span> <small>Enterprise</small></div>
+  <div class="nav-actions">
+    <a class="btn btn-ghost" href="./index.html">Overview</a>
+    <a class="btn btn-ghost" href="./docs.html">Docs</a>
+    <a class="btn btn-primary" href="./dashboard.html">Get started</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>Simple, public pricing.</h1>
+  <p>No sales calls, no license servers, no seat counting. Create a key, embed the
+     editor, and upgrade from the dashboard when you're ready — cancel anytime.</p>
+</header>
+
+<div class="beta"><b>Beta:</b> every feature is currently included on every plan, free.
+These are the plans that apply at launch — keys created now keep working unchanged.</div>
+
+<div class="tiers">
+  <div class="tier">
+    <h2>Free</h2>
+    <div class="price">$0</div>
+    <p class="per">forever · per app</p>
+    <ul>
+      <li>View, annotate &amp; organize pages</li>
+      <li>Unlimited development (localhost is always fully unlocked)</li>
+      <li>1,000 saves / month</li>
+      <li>Community support</li>
+      <li class="na">Text editing, forms, redaction</li>
+    </ul>
+    <div class="cta"><a class="btn btn-ghost" href="./dashboard.html">Create a free key</a></div>
+  </div>
+
+  <div class="tier hot">
+    <span class="flag">MOST POPULAR</span>
+    <h2>Pro</h2>
+    <div class="price">$29<small>/mo</small></div>
+    <p class="per">per app (API key)</p>
+    <ul>
+      <li>Everything in Free</li>
+      <li><b>Full text editing</b> of existing PDFs</li>
+      <li>Forms, signatures &amp; redaction</li>
+      <li>OCR for scanned documents</li>
+      <li>10,000 saves / month</li>
+      <li>Email support</li>
+    </ul>
+    <div class="cta"><a class="btn btn-primary" href="./dashboard.html">Start free, upgrade in-app</a></div>
+  </div>
+
+  <div class="tier">
+    <h2>Business</h2>
+    <div class="price">$99<small>/mo</small></div>
+    <p class="per">per app (API key)</p>
+    <ul>
+      <li>Everything in Pro</li>
+      <li>100,000 saves / month</li>
+      <li>Signed, per-customer builds</li>
+      <li>Remove KeyPDF branding</li>
+      <li>Priority support</li>
+    </ul>
+    <div class="cta"><a class="btn btn-ghost" href="./dashboard.html">Start free, upgrade in-app</a></div>
+  </div>
+</div>
+
+<div class="ent">
+  <div class="inner">
+    <div>
+      <h2>Enterprise, OEM &amp; self-hosted</h2>
+      <p>Need more than 100k saves, or building a PDF product on KeyPDF? True-unlimited and pay-as-you-go contracts, OEM / white-label licensing, on-prem package (your servers, no CDN dependency), invoicing / PO, SLA, and security review support.</p>
+    </div>
+    <a class="btn btn-primary" href="mailto:hi@keypdf.net?subject=KeyPDF%20Enterprise">Talk to us — hi@keypdf.net</a>
+  </div>
+</div>
+
+<div class="cmp">
+  <h2>Compare plans</h2>
+  <table>
+    <tr><th>Feature</th><th>Free</th><th>Pro</th><th>Business</th></tr>
+    <tr><td>View, annotate, organize pages (<code>annotate</code>, <code>pages</code>)</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+    <tr><td>Edit existing text &amp; images (<code>edit</code>)</td><td><span class="n">—</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+    <tr><td>Form filling &amp; creation (<code>forms</code>)</td><td><span class="n">—</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+    <tr><td>True redaction (<code>redact</code>)</td><td><span class="n">—</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+    <tr><td>Password protect / encrypt (<code>protect</code>)</td><td><span class="n">—</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+    <tr><td>OCR scanned pages</td><td><span class="n">—</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+    <tr><td>Saves / month</td><td>1,000</td><td>10,000</td><td>100,000</td></tr>
+    <tr><td>Domain-locked publishable keys</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+    <tr><td>Signed per-customer builds</td><td><span class="n">—</span></td><td><span class="n">—</span></td><td><span class="y">✓</span></td></tr>
+    <tr><td>Remove KeyPDF branding</td><td><span class="n">—</span></td><td><span class="n">—</span></td><td><span class="y">✓</span></td></tr>
+    <tr><td>Support</td><td>Community</td><td>Email</td><td>Priority</td></tr>
+  </table>
+</div>
+
+<div class="faq">
+  <h2>Pricing FAQ</h2>
+  <h3>Is the API key safe to put in my HTML?</h3>
+  <p>Yes — it's a <b>publishable</b> key (<code>kp_pub_…</code>), like a Stripe <code>pk_</code> key or a Google Maps browser key. Lock it to your domains in the dashboard; that's the security boundary, not secrecy. <a href="./docs.html#key">Details in the docs.</a></p>
+
+  <h3>What happens if I cancel or a payment fails?</h3>
+  <p>Your integration never breaks. A lapsed key keeps working with a "license inactive" watermark over the editor and paid features return to the Free set — your users are never staring at a blank box. Renew in the dashboard and it's instantly restored.</p>
+
+  <h3>What counts as an "app"?</h3>
+  <p>One API key = one app. Use as many keys as you like — each has its own domains, plan, and usage counters.</p>
+
+  <h3>What if I need more than 100,000 saves a month?</h3>
+  <p>That's contract territory — true-unlimited or pay-as-you-go pricing that scales with your volume, including OEM licensing if PDF editing <i>is</i> your product. <a href="mailto:hi@keypdf.net?subject=KeyPDF%20high-volume">Email us</a> — you'll talk to an engineer, not a sales sequence.</p>
+
+  <h3>What counts as a save?</h3>
+  <p>One user completing one document save. Viewing, editing, and everything else is uncounted and runs entirely in the user's browser — files are never uploaded to KeyPDF.</p>
+
+  <h3>Do you have a free trial of paid features?</h3>
+  <p>During beta, everything is free on every plan. After launch, development on <code>localhost</code> always has every feature unlocked, forever — you only pay when you ship.</p>
+
+  <h3>Can I self-host?</h3>
+  <p>Yes — the Enterprise package runs from your own servers with no dependency on our CDN. <a href="mailto:hi@keypdf.net?subject=KeyPDF%20self-hosted">Talk to us.</a></p>
+</div>
+
+<div class="footer">
+  KeyPDF Enterprise · <a href="./index.html">Overview</a> · <a href="./docs.html">Docs</a> ·
+  <a href="./dashboard.html">Dashboard</a> · <a href="mailto:hi@keypdf.net">hi@keypdf.net</a><br>
+  Compare: <a href="./keypdf-vs-apryse.html">vs Apryse WebViewer</a> · <a href="./keypdf-vs-nutrient.html">vs Nutrient (PSPDFKit)</a> · <a href="./pdf-sdk-alternatives.html">all alternatives</a>
+</div>
+</body>
+</html>

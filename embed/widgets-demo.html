@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyPDF widgets — declarative custom UI</title>
+<style>
+  :root { --kp-accent:#2f6fe4; --kp-radius:10px; }
+  * { box-sizing: border-box; }
+  body { font-family: Inter, system-ui, sans-serif; margin: 0; background: #eef1f6; color: #1f2937; }
+  header { padding: 13px 20px; background: #fff; border-bottom: 1px solid #e5e9f0; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 700; } header h1 span { color: var(--kp-accent); }
+  header .sub { font-size: 12px; color: #7a8395; }
+  .wrap { max-width: 1120px; margin: 16px auto; padding: 0 16px; }
+  .bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #fff;
+         border: 1px solid #e5e9f0; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
+  .bar .spacer { flex: 1; }
+  keypdf-editor { display: block; width: 100%; height: 74vh; border: 1px solid #dce1ea;
+                  border-radius: 14px; overflow: hidden; background: #fff; }
+  .footbar { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
+  .status { text-align: center; margin-top: 10px; font: 12.5px ui-monospace, monospace; color: #475467; min-height: 16px; }
+  .status b { color: #16a34a; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Key<span>PDF</span> widgets</h1>
+  <span class="sub">This entire toolbar is drop-in <code>&lt;keypdf-*&gt;</code> elements — no bridge code, no editor chrome.</span>
+</header>
+
+<div class="wrap">
+  <!-- Top bar: file + tools + history + save, all wired by `for="ed"`. -->
+  <div class="bar">
+    <keypdf-open for="ed" primary>Open PDF</keypdf-open>
+    <keypdf-toolbar for="ed" tools="edit,annotate,redact,forms,pages"></keypdf-toolbar>
+    <div class="spacer"></div>
+    <keypdf-undo for="ed"></keypdf-undo>
+    <keypdf-redo for="ed"></keypdf-redo>
+    <keypdf-save for="ed">Save PDF</keypdf-save>
+  </div>
+
+  <!-- The engine, fully headless: no tools, no thumbnails, no branding, no download. -->
+  <keypdf-editor id="ed"
+      api-key="kp_pub_demo_widgets0001"
+      src="../final.html"
+      primary-color="#2f6fe4"
+      no-tools no-thumbnails hide-branding no-download></keypdf-editor>
+
+  <!-- Bottom bar: pagination. -->
+  <div class="footbar">
+    <keypdf-pagination for="ed"></keypdf-pagination>
+  </div>
+
+  <div class="status" id="status">Loading editor…</div>
+</div>
+
+<script type="module" src="./keypdf-embed.js"></script>
+<script type="module" src="./keypdf-widgets.js"></script>
+<script>
+  var ed = document.getElementById('ed');
+  var status = document.getElementById('status');
+  ed.addEventListener('keypdf-ready', function () { status.textContent = 'Ready — open a PDF.'; });
+  ed.addEventListener('keypdf-state', function (e) {
+    var s = e.detail;
+    if (s.hasDoc) status.innerHTML = 'page <b>' + s.page + '</b> / ' + s.pageCount +
+      ' · tool: ' + (s.tool || '—') + ' · ' + (s.editMode ? 'editing' : 'viewing') +
+      (s.dirty ? ' · <b>unsaved</b>' : '');
+  });
+  // <keypdf-save> hands us the Blob — a real host would upload/attach it.
+  document.querySelector('keypdf-save').addEventListener('keypdf-blob', function (e) {
+    status.innerHTML = '<b>Saved</b> — got a ' + Math.round(e.detail.blob.size / 1024) + ' KB Blob back. ' +
+      '(This demo also downloads it; your app can do anything with it.)';
+    var a = document.createElement('a'); a.href = e.detail.url; a.download = e.detail.name || 'edited.pdf'; a.click();
+  });
+</script>
+</body>
+</html>

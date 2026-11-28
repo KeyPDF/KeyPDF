@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<title>KeyPDF Writer Canvas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  @font-face { font-family: Arimo; src: url("./basettffonts/sans/Arimo-Regular.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: Arimo; src: url("./basettffonts/sans/Arimo-Bold.ttf") format("truetype"); font-weight: 700; }
+  @font-face { font-family: Arimo; src: url("./basettffonts/sans/Arimo-Italic.ttf") format("truetype"); font-style: italic; }
+  @font-face { font-family: Arimo; src: url("./basettffonts/sans/Arimo-BoldItalic.ttf") format("truetype"); font-weight: 700; font-style: italic; }
+  @font-face { font-family: Tinos; src: url("./basettffonts/serif/Tinos-Regular.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: Tinos; src: url("./basettffonts/serif/Tinos-Bold.ttf") format("truetype"); font-weight: 700; }
+  @font-face { font-family: Tinos; src: url("./basettffonts/serif/Tinos-Italic.ttf") format("truetype"); font-style: italic; }
+  @font-face { font-family: Tinos; src: url("./basettffonts/serif/Tinos-BoldItalic.ttf") format("truetype"); font-weight: 700; font-style: italic; }
+  @font-face { font-family: "Courier Prime"; src: url("./basettffonts/mono/CourierPrime-Regular.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: "Courier Prime"; src: url("./basettffonts/mono/CourierPrime-Bold.ttf") format("truetype"); font-weight: 700; }
+  @font-face { font-family: "Courier Prime"; src: url("./basettffonts/mono/CourierPrime-Italic.ttf") format("truetype"); font-style: italic; }
+  @font-face { font-family: "Courier Prime"; src: url("./basettffonts/mono/CourierPrime-BoldItalic.ttf") format("truetype"); font-weight: 700; font-style: italic; }
+
+  :root {
+    --bg: #d7dde4;
+    --panel-border: rgba(255,255,255,0.5);
+    --text: #3d4558;
+    --blue: #8ca3e3;
+    --shadow: 0 10px 35px rgba(89, 103, 148, 0.18);
+    --glass-blur: blur(18px);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,.55), transparent 30%),
+      radial-gradient(circle at 85% 80%, rgba(255,255,255,.35), transparent 28%),
+      linear-gradient(180deg, #dfe3ef 0%, #cfd5e6 100%);
+    color: var(--text);
+    overflow: hidden;
+  }
+  .app {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    background: rgba(255,255,255,0.14);
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+  }
+  .topbar {
+    height: 78px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 16px 28px 10px;
+    background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.08));
+    border-bottom: 1px solid rgba(255,255,255,0.45);
+  }
+  .brand-row { display: flex; align-items: flex-start; gap: 28px; }
+  .brand {
+    font-size: 26px;
+    font-weight: 500;
+    color: #667085;
+    line-height: 1;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .brand b { color: #5e84df; font-weight: 700; }
+  .title-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .file-title { font-size: 20px; font-weight: 600; }
+  .menus { display: flex; gap: 34px; font-size: 18px; color: #5f6878; cursor: default; }
+  .top-actions { display: flex; align-items: center; gap: 22px; padding-right: 10px; color: #71809e; }
+  .icon-btn {
+    width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
+    color: inherit; cursor: pointer; transition: background 0.2s;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.3); }
+  .icon-btn svg, .tb-btn svg { display: block; overflow: visible; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-btn svg { width: 22px; height: 22px; }
+  .content {
+    height: calc(100% - 78px);
+    display: grid;
+    grid-template-columns: 190px 1fr 220px;
+    gap: 22px;
+    padding: 16px 16px 18px;
+    position: relative;
+  }
+  .glass {
+    background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.10));
+    border: 1px solid var(--panel-border);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.34);
+    backdrop-filter: var(--glass-blur);
+    border-radius: 26px;
+  }
+  .sidebar, .props { padding: 18px 12px; display: flex; flex-direction: column; min-height: 0; }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 10px 10px; font-size: 18px; font-weight: 600; color: #334155;
+  }
+  .dots { letter-spacing: 3px; color: #7c88a5; font-weight: 700; }
+  .thumbs { display: flex; flex-direction: column; gap: 14px; padding: 8px 0; overflow-y: auto; }
+  .thumb-row { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+  .page-no { font-size: 16px; color: #48556f; padding-top: 8px; text-align: center; }
+  .thumb {
+    height: 170px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.95);
+    border: 1px solid rgba(95,149,255,.8);
+    box-shadow: inset 0 0 0 2px rgba(95,149,255,.3), 0 8px 20px rgba(96, 125, 205, .25);
+    display: grid;
+    place-items: center;
+    padding: 8px;
+  }
+  .thumb-mini {
+    width: 92px;
+    height: 126px;
+    background: #fff;
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1px rgba(80,94,130,.12);
+  }
+  .plus-wrap { margin-top: auto; padding: 10px 0 0; display: flex; justify-content: center; }
+  .plus-btn {
+    width: calc(100% - 8px); height: 34px; border-radius: 17px; border: 1px solid rgba(255,255,255,.52);
+    background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,.12));
+    display: grid; place-items: center; color: #7586ae; font-size: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,.34);
+  }
+  .canvas-wrap { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; }
+  .canvas-surface {
+    position: absolute; inset: 0; border-radius: 24px; background: rgba(255,255,255,.06);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  #viewportWrapper {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    position: absolute;
+    inset: 0;
+    background: transparent;
+  }
+  #outputContainer {
+    position: absolute;
+    width: 612px;
+    height: 792px;
+    transform-origin: top left;
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 18px 30px rgba(94, 107, 149, 0.23);
+    z-index: 1;
+  }
+  #writerCanvas {
+    width: 612px;
+    height: 792px;
+    display: block;
+    cursor: text;
+  }
+  .text-editor {
+    position: absolute;
+    z-index: 35;
+    min-width: 40px;
+    min-height: 1em;
+    padding: 0;
+    border: 1.5px solid rgba(74, 144, 226, 0.7);
+    outline: none;
+    background: transparent;
+    box-shadow: 0 1px 8px rgba(74, 144, 226, 0.12);
+    resize: none;
+    overflow: hidden;
+    white-space: pre;
+    line-height: 1.25;
+    color: #000;
+  }
+  .bottom-tools {
+    position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%);
+    height: 64px; padding: 0 18px; border-radius: 32px;
+    display: flex; align-items: center; gap: 0; z-index: 3;
+    background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.18));
+    border: 1px solid rgba(255,255,255,.58);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 14px 26px rgba(91,104,147,.18), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .tb-btn {
+    width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; color: #33486d;
+    position: relative; cursor: pointer; background: transparent; border: none; transition: background 0.2s;
+  }
+  .tb-btn:hover { background: rgba(255,255,255,0.3); }
+  .tb-btn.active { color: #4f46e5; background: rgba(255,255,255,0.44); box-shadow: inset 0 0 0 1px rgba(79,70,229,0.24); }
+  .tb-btn + .tb-btn::before {
+    content: ""; position: absolute; left: -1px; top: 11px; bottom: 11px; width: 1px; background: rgba(173,183,211,.38);
+  }
+  .tb-btn svg { width: 25px; height: 25px; }
+  .props-body { padding: 10px 12px 0; overflow: auto; }
+  .section-title { font-size: 15px; font-weight: 600; color: #4a5568; margin: 0; letter-spacing: -0.01em; }
+  .chip-row, .align-row { display: flex; gap: 8px; margin-bottom: 20px; margin-top: 12px; }
+  .tool-chip {
+    width: 52px; height: 38px; display: grid; place-items: center; color: #556780;
+    font-size: 18px; font-weight: 500; cursor: pointer; transition: all 0.15s;
+    border: 1px solid rgba(220,227,242,.85);
+    background: rgba(255,255,255,.48);
+    border-radius: 10px;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.55);
+    user-select: none;
+  }
+  .tool-chip:hover { background: rgba(255,255,255,.68); transform: translateY(-1px); }
+  .tool-chip.active { color: #4c84ea; background: rgba(76,132,234,0.1); }
+  .label-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; color: #4a5568; padding: 0 2px;
+  }
+  .tiny-dots { letter-spacing: 2px; color: #a0aec0; font-size: 12px; }
+  #txt-props {
+    display: block;
+    padding-bottom: 14px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.4);
+  }
+  .txt-field-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #73839d; margin: 10px 0 5px;
+  }
+  .txt-num-row { display: grid; grid-template-columns: 32px 1fr 32px; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .txt-num-btn {
+    height: 34px; border: 1px solid rgba(220,227,242,.85); background: rgba(255,255,255,.48);
+    border-radius: 10px; color: #556780; font-size: 20px; line-height: 1; cursor: pointer;
+    display: grid; place-items: center; user-select: none;
+  }
+  .txt-num-btn:hover { background: rgba(255,255,255,.7); }
+  .txt-num-input, .txt-select {
+    width: 100%; height: 34px; border: 1px solid rgba(220,227,242,.85); background: rgba(255,255,255,.48);
+    border-radius: 10px; color: #4c5770; padding: 0 8px; font-size: 14px;
+  }
+  .txt-num-input { text-align: center; }
+  .txt-select { margin-bottom: 10px; text-align: left; }
+  .txt-color-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .txt-color-swatch {
+    width: 34px; height: 34px; min-width: 34px; border: 1px solid rgba(220,227,242,.85);
+    border-radius: 8px; cursor: pointer; box-sizing: border-box;
+  }
+  .txt-color-cell {
+    width: 18px; height: 18px; border-radius: 3px; cursor: pointer;
+    border: 1px solid rgba(0,0,0,.08); box-sizing: border-box;
+  }
+  .txt-color-cell:hover { transform: scale(1.2); }
+  .zoom-pill {
+    width: 150px; height: 36px; border-radius: 18px; display: flex; align-items: center;
+    justify-content: space-between; gap: 10px; padding: 0 14px;
+    border: 1px solid rgba(255,255,255,.5);
+    background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.14));
+    color: #5a6a7f; font-weight: 500; box-shadow: inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .zoom-pill span { cursor: pointer; user-select: none; }
+  .status-line { font-size: 11px; color: #73839d; line-height: 1.45; min-height: 30px; margin-top: 8px; }
+  @media (max-width: 1024px) {
+    .content { grid-template-columns: 150px 1fr; }
+    .props { display: none; }
+  }
+</style>
+</head>
+<body>
+<input type="file" id="txt-font-file" accept=".ttf,.otf,.pfa,.pfb,.cff" style="display:none;">
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand">Key<b>PDF</b></div>
+      <div class="title-wrap">
+        <div class="file-title">Writer Canvas</div>
+        <nav class="menus">
+          <span>File</span>
+          <span>View</span>
+          <span>Help</span>
+        </nav>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="icon-btn" id="fullscreenBtn" title="Full Screen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5"/><path d="M3 3l7 7"/><path d="M16 3h5v5"/><path d="M21 3l-7 7"/><path d="M21 16v5h-5"/><path d="M21 21l-7-7"/><path d="M8 21H3v-5"/><path d="M3 21l7-7"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+    <aside class="sidebar glass">
+      <div class="panel-head"><span>Pages</span><input type="number" min="1" value="1" disabled style="width:50px;border:1px solid rgba(220,227,242,.85);background:rgba(255,255,255,.48);border-radius:8px;padding:4px 8px;text-align:center;font-size:14px;color:#4c5770;"></div>
+      <div class="thumbs">
+        <div class="thumb-row"><div class="page-no">1</div><div class="thumb active"><div class="thumb-mini"></div></div></div>
+      </div>
+      <div class="plus-wrap"><div class="plus-btn" title="Add Page">+</div></div>
+    </aside>
+
+    <main class="canvas-wrap">
+      <div class="canvas-surface"></div>
+      <div id="viewportWrapper">
+        <div id="outputContainer">
+          <canvas id="writerCanvas" width="612" height="792"></canvas>
+        </div>
+      </div>
+      <div class="bottom-tools">
+        <div class="tb-btn active" id="toolText" title="Text">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+        </div>
+        <div class="tb-btn" id="toolSelect" title="Select">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5 19 12l-6.2 1.2 1.4 6.3-3.2.8-1.5-6.2-4.5 4.2Z" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div class="tb-btn" id="deleteText" title="Delete Selected">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 15h10l1-15"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </div>
+        <div class="tb-btn" id="savePdf" title="Save PDF">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+        </div>
+        <div class="tb-btn" id="zoomOut" title="Zoom Out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6"/></svg>
+        </div>
+        <div class="tb-btn" id="zoomIn" title="Zoom In">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
+        </div>
+      </div>
+    </main>
+
+    <aside class="props glass">
+      <div class="panel-head"><span>Properties</span><span class="dots">••</span></div>
+      <div class="props-body">
+        <div id="txt-props">
+          <div class="label-row"><span class="section-title">Text Box</span><span class="tiny-dots">⋮⋮</span></div>
+
+          <div class="txt-field-label">Font</div>
+          <select id="txt-font-family" class="txt-select">
+            <option value="Inter, ui-sans-serif, system-ui, sans-serif">Inter</option>
+            <option value="Arimo, Arial, sans-serif">Arimo (Sans)</option>
+            <option value="Tinos, 'Times New Roman', serif">Tinos (Serif)</option>
+            <option value="'Courier Prime', 'Courier New', monospace">Courier Prime (Mono)</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'Times New Roman', serif">Times New Roman</option>
+            <option value="Arial, Helvetica, sans-serif">Arial</option>
+            <option value="Helvetica, Arial, sans-serif">Helvetica</option>
+          </select>
+          <button id="txt-upload-font" type="button" style="width:100%;height:32px;margin-bottom:6px;border:1px solid rgba(220,227,242,.85);background:rgba(255,255,255,.48);border-radius:10px;color:#4c5770;font-size:13px;cursor:pointer;">Upload Font</button>
+          <div id="txt-font-meta" class="status-line"></div>
+
+          <div class="txt-field-label">Style</div>
+          <div class="align-row" style="margin-bottom:10px;">
+            <div class="tool-chip" data-txt-style="bold"><b>B</b></div>
+            <div class="tool-chip" data-txt-style="italic"><i>I</i></div>
+            <div class="tool-chip" data-txt-style="underline"><u>U</u></div>
+            <div class="tool-chip" data-txt-style="strike"><s>S</s></div>
+          </div>
+
+          <div class="txt-field-label">Size</div>
+          <div class="txt-num-row">
+            <div class="txt-num-btn" id="txt-size-dec">−</div>
+            <input id="txt-font-size" class="txt-num-input" type="number" min="4" max="200" value="24">
+            <div class="txt-num-btn" id="txt-size-inc">+</div>
+          </div>
+
+          <div class="txt-field-label">Color</div>
+          <div class="txt-color-row" style="position:relative">
+            <div id="txt-color-btn" class="txt-color-swatch" style="background:#000000"></div>
+            <input id="txt-color-hex" class="txt-num-input" type="text" value="#000000" maxlength="7" style="width:72px;font-family:monospace;font-size:12px">
+            <div id="txt-color-popup" style="display:none;position:absolute;top:38px;left:0;z-index:99;background:#fff;border:1px solid #d0d5dd;border-radius:8px;padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.13);width:220px">
+              <div id="txt-color-grid" style="display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-bottom:8px"></div>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input id="txt-color-custom" type="text" value="#000000" maxlength="7" placeholder="#hex" style="flex:1;height:28px;border:1px solid #d0d5dd;border-radius:6px;padding:0 6px;font-family:monospace;font-size:12px">
+                <div id="txt-color-apply" style="height:28px;padding:0 10px;border-radius:6px;background:#4a90e2;color:#fff;display:flex;align-items:center;cursor:pointer;font-size:12px">Apply</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="txt-field-label">Line Height</div>
+          <div class="txt-num-row">
+            <div class="txt-num-btn" id="txt-lh-dec">−</div>
+            <input id="txt-line-height" class="txt-num-input" type="number" min="0.8" max="4" step="0.05" value="1.25">
+            <div class="txt-num-btn" id="txt-lh-inc">+</div>
+          </div>
+
+          <div class="txt-field-label">Letter Spacing</div>
+          <div class="txt-num-row">
+            <div class="txt-num-btn" id="txt-ls-dec">−</div>
+            <input id="txt-letter-spacing" class="txt-num-input" type="number" min="-4" max="30" step="0.1" value="0">
+            <div class="txt-num-btn" id="txt-ls-inc">+</div>
+          </div>
+
+          <div class="txt-field-label">Align</div>
+          <div class="align-row" style="margin-bottom:10px;">
+            <div class="tool-chip active" data-txt-align="left">L</div>
+            <div class="tool-chip" data-txt-align="center">C</div>
+            <div class="tool-chip" data-txt-align="right">R</div>
+            <div class="tool-chip" data-txt-align="justify">J</div>
+          </div>
+        </div>
+
+        <div class="label-row"><span class="section-title">Zoom</span><span class="tiny-dots">⋮⋮</span></div>
+        <div class="zoom-pill" style="margin-bottom:20px;">
+          <span id="zoomOutSide">−</span>
+          <span id="zoomDisplay">100%</span>
+          <span id="zoomInSide">+</span>
+        </div>
+        <div class="status-line" id="writerStatus">Click the page and type. Drag existing text to move it.</div>
+      </div>
+      <footer style="margin-top:auto; padding:10px 10px 4px; border-top:1px solid rgba(255,255,255,.45); text-align:center; font-size:11px; color:#7c88a5; line-height:1.5;">
+        <p style="margin:0 0 3px 0;">© 2026 KeyPDF. MIT License.</p>
+        <p style="margin:0; font-size:10px;">Writer canvas prototype.</p>
+      </footer>
+    </aside>
+  </div>
+</div>
+
+<script src="./fflate.js"></script>
+<script src="./dist/keyfont/src/agl-data.js"></script>
+<script src="./dist/keyfont/src/glyph-names.js"></script>
+<script src="./dist/keyfont/src/ttf.js"></script>
+<script src="./dist/editor/core/table-map.js"></script>
+<script src="./dist/keyfont/src/cff.js"></script>
+<script src="./dist/keyfont/src/type1.js"></script>
+<script src="./dist/keyfont/src/main.js"></script>
+<script src="./dist/editor/text/keyfont-compat.js"></script>
+<script src="./dist/editor/pdf/pdfwriter.js"></script>
+<script src="./dist/editor/text/fontbuilder.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const canvas = document.getElementById('writerCanvas');
+  const ctx = canvas.getContext('2d');
+  const page = document.getElementById('outputContainer');
+  const viewport = document.getElementById('viewportWrapper');
+  const state = {
+    zoom: 1,
+    mode: 'text',
+    selectedId: null,
+    drag: null,
+    editor: null,
+    items: [],
+    style: {
+      fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
+      fontSize: 24,
+      color: '#000000',
+      lineHeight: 1.25,
+      letterSpacing: 0,
+      fontWeight: 'normal',
+      fontStyle: 'normal',
+      underline: false,
+      strike: false,
+      textAlign: 'left'
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const exportFontBytes = new Map();
+  const exportFontNameCache = new Map();
+  const exportFontInfo = new Map();
+  const cssNumber = (value, fallback) => {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : fallback;
+  };
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const activeItem = () => state.items.find((item) => item.id === state.selectedId) || null;
+
+  function currentFont(style = state.style) {
+    const weight = style.fontWeight || 'normal';
+    const italic = style.fontStyle === 'italic' ? 'italic ' : '';
+    return `${italic}${weight} ${style.fontSize}px ${style.fontFamily}`;
+  }
+
+  function primaryFontName(fontFamily) {
+    const first = String(fontFamily || '').split(',')[0].trim();
+    return first.replace(/^["']|["']$/g, '');
+  }
+
+  function fontVariant(item) {
+    return {
+      bold: item.fontWeight === 'bold' || Number(item.fontWeight) >= 600,
+      italic: item.fontStyle === 'italic'
+    };
+  }
+
+  function fontExportKey(item) {
+    const variant = fontVariant(item);
+    return `${primaryFontName(item.fontFamily).toLowerCase()}|${variant.bold ? 'bold' : 'regular'}|${variant.italic ? 'italic' : 'normal'}`;
+  }
+
+  function builtInFontPath(item) {
+    const family = primaryFontName(item.fontFamily).toLowerCase();
+    const variant = fontVariant(item);
+    const suffix = variant.bold && variant.italic ? 'BoldItalic' : variant.bold ? 'Bold' : variant.italic ? 'Italic' : 'Regular';
+    if (family.includes('arimo')) return `./basettffonts/sans/Arimo-${suffix}.ttf`;
+    if (family.includes('tinos')) return `./basettffonts/serif/Tinos-${suffix}.ttf`;
+    if (family.includes('courier prime')) return `./basettffonts/mono/CourierPrime-${suffix}.ttf`;
+    if (family.includes('courier') || family.includes('mono')) return `./basettffonts/LiberationSans/LiberationMono-${suffix}.ttf`;
+    if (family.includes('times') || family.includes('georgia') || family.includes('serif')) return `./basettffonts/LiberationSans/LiberationSerif-${suffix}.ttf`;
+    return `./basettffonts/LiberationSans/LiberationSans-${suffix}.ttf`;
+  }
+
+  function safePdfResourceName(prefix, index) {
+    return `${prefix}${index}`;
+  }
+
+  function fallbackFontItem(item) {
+    return {
+      ...item,
+      fontFamily: 'Arial, Helvetica, sans-serif'
+    };
+  }
+
+  function standardPdfFontNameForItem(item) {
+    const family = primaryFontName(item && item.fontFamily).toLowerCase();
+    const variant = fontVariant(item || {});
+    let base = '';
+    if (family === 'helvetica' || family === 'arial') base = 'Helvetica';
+    else if (family === 'times new roman' || family === 'times') base = 'Times';
+    else if (family === 'courier new' || family === 'courier') base = 'Courier';
+    if (!base) return '';
+    if (base === 'Times') {
+      if (variant.bold && variant.italic) return 'Times-BoldItalic';
+      if (variant.bold) return 'Times-Bold';
+      if (variant.italic) return 'Times-Italic';
+      return 'Times-Roman';
+    }
+    if (variant.bold && variant.italic) return `${base}-BoldOblique`;
+    if (variant.bold) return `${base}-Bold`;
+    if (variant.italic) return `${base}-Oblique`;
+    return base;
+  }
+
+  function isStandardPdfFontItem(item) {
+    return !!standardPdfFontNameForItem(item);
+  }
+
+  function arrayBufferFromBytes(bytes) {
+    if (bytes instanceof ArrayBuffer) return bytes.slice(0);
+    if (bytes instanceof Uint8Array) {
+      return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    }
+    if (ArrayBuffer.isView(bytes)) {
+      return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    }
+    return new Uint8Array(bytes).buffer;
+  }
+
+  function parseExportFont(bytes) {
+    if (typeof window.TTF !== 'function') return null;
+    try {
+      const ttf = new window.TTF(arrayBufferFromBytes(bytes));
+      ttf.parse();
+      return ttf;
+    } catch (err) {
+      console.warn('[writer-save-pdf] Could not parse font cmap for fallback detection:', err);
+      return null;
+    }
+  }
+
+  function fontHasGlyph(info, char) {
+    const code = char.codePointAt(0);
+    if (!Number.isFinite(code)) return true;
+    if (!info || !info.ttf || typeof info.ttf.cmap !== 'function') return true;
+    const gid = info.ttf.cmap(code);
+    return Number.isFinite(gid) && gid > 0;
+  }
+
+  function textMetrics(item) {
+    ctx.save();
+    ctx.font = currentFont(item);
+    const lines = String(item.text || '').split('\n');
+    const lineHeightPx = item.fontSize * item.lineHeight;
+    let width = 1;
+    for (const line of lines) {
+      let measured = ctx.measureText(line || ' ').width;
+      const letters = Math.max(0, (line || '').length - 1);
+      measured += letters * item.letterSpacing;
+      width = Math.max(width, measured);
+    }
+    ctx.restore();
+    return {
+      width,
+      height: Math.max(lineHeightPx, lines.length * lineHeightPx),
+      lineHeightPx,
+      lines
+    };
+  }
+
+  function drawTextItem(item) {
+    const metrics = textMetrics(item);
+    ctx.save();
+    ctx.font = currentFont(item);
+    ctx.fillStyle = item.color;
+    ctx.textBaseline = 'top';
+    ctx.textAlign = item.textAlign || 'left';
+    const anchorOffset = item.textAlign === 'center' ? metrics.width / 2 : item.textAlign === 'right' ? metrics.width : 0;
+    const drawX = item.x + anchorOffset;
+    metrics.lines.forEach((line, lineIndex) => {
+      let x = drawX;
+      const y = item.y + lineIndex * metrics.lineHeightPx;
+      const isJustify = item.textAlign === 'justify'
+        && lineIndex < metrics.lines.length - 1
+        && /\S+\s+\S+/.test(line);
+      if (isJustify) {
+        drawJustifiedLine(line, item.x, y, metrics.width, item);
+        if (item.underline || item.strike) drawTextDecoration(item.x, y, metrics.width, item);
+        return;
+      }
+      if (item.letterSpacing) {
+        const chars = Array.from(line);
+        let baseX = item.x;
+        if (item.textAlign === 'center') baseX = item.x + (metrics.width - ctx.measureText(line).width - Math.max(0, chars.length - 1) * item.letterSpacing) / 2;
+        if (item.textAlign === 'right') baseX = item.x + metrics.width - ctx.measureText(line).width - Math.max(0, chars.length - 1) * item.letterSpacing;
+        x = baseX;
+        for (const ch of chars) {
+          ctx.fillText(ch, x, y);
+          x += ctx.measureText(ch).width + item.letterSpacing;
+        }
+      } else {
+        ctx.fillText(line, x, y);
+      }
+      if (item.underline || item.strike) {
+        const w = ctx.measureText(line || ' ').width + Math.max(0, line.length - 1) * item.letterSpacing;
+        const startX = item.textAlign === 'center' ? drawX - w / 2 : item.textAlign === 'right' ? drawX - w : drawX;
+        drawTextDecoration(startX, y, w, item);
+      }
+    });
+    ctx.restore();
+  }
+
+  function drawJustifiedLine(line, x, y, targetWidth, item) {
+    const words = String(line || '').trim().split(/\s+/).filter(Boolean);
+    if (words.length < 2) {
+      ctx.fillText(line, x, y);
+      return;
+    }
+    const wordsWidth = words.reduce((sum, word) => sum + ctx.measureText(word).width + Math.max(0, word.length - 1) * item.letterSpacing, 0);
+    const gap = Math.max(0, (targetWidth - wordsWidth) / (words.length - 1));
+    let cursor = x;
+    for (const word of words) {
+      if (item.letterSpacing) {
+        for (const ch of Array.from(word)) {
+          ctx.fillText(ch, cursor, y);
+          cursor += ctx.measureText(ch).width + item.letterSpacing;
+        }
+      } else {
+        ctx.fillText(word, cursor, y);
+        cursor += ctx.measureText(word).width;
+      }
+      cursor += gap;
+    }
+  }
+
+  function drawTextDecoration(x, y, width, item) {
+    ctx.strokeStyle = item.color;
+    ctx.lineWidth = Math.max(1, item.fontSize / 18);
+    if (item.underline) {
+      ctx.beginPath();
+      ctx.moveTo(x, y + item.fontSize * 1.05);
+      ctx.lineTo(x + width, y + item.fontSize * 1.05);
+      ctx.stroke();
+    }
+    if (item.strike) {
+      ctx.beginPath();
+      ctx.moveTo(x, y + item.fontSize * 0.52);
+      ctx.lineTo(x + width, y + item.fontSize * 0.52);
+      ctx.stroke();
+    }
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const editingId = state.editor ? state.editor.dataset.itemId : null;
+    state.items.forEach((item) => {
+      if (editingId && item.id === editingId) return;
+      drawTextItem(item);
+    });
+    const selected = activeItem();
+    if (selected && !state.editor) {
+      const m = textMetrics(selected);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(74, 144, 226, 0.85)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(selected.x - 3, selected.y - 3, m.width + 6, m.height + 6);
+      ctx.restore();
+    }
+  }
+
+  function hexToRgb01(hex) {
+    const match = /^#?([0-9a-f]{6})$/i.exec(String(hex || '000000').trim());
+    const value = match ? match[1] : '000000';
+    return [
+      parseInt(value.slice(0, 2), 16) / 255,
+      parseInt(value.slice(2, 4), 16) / 255,
+      parseInt(value.slice(4, 6), 16) / 255
+    ];
+  }
+
+  function measurePdfLine(line, item) {
+    ctx.save();
+    ctx.font = currentFont(item);
+    const width = ctx.measureText(line || '').width + Math.max(0, String(line || '').length - 1) * item.letterSpacing;
+    ctx.restore();
+    return width;
+  }
+
+  function linePdfX(item, line, boxWidth) {
+    const align = item.textAlign || 'left';
+    const lineWidth = measurePdfLine(line, item);
+    if (align === 'center') return item.x + (boxWidth - lineWidth) / 2;
+    if (align === 'right') return item.x + boxWidth - lineWidth;
+    return item.x;
+  }
+
+  function choosePdfFontForChar(item, char, usedFonts) {
+    const primary = usedFonts.get(fontExportKey(item));
+    const fallback = usedFonts.get(fontExportKey(fallbackFontItem(item)));
+    if (!primary) return fallback || null;
+    if (fontHasGlyph(primary.info, char)) return primary;
+    return fallback || primary;
+  }
+
+  function textRunsForLine(item, line, usedFonts) {
+    const runs = [];
+    for (const char of Array.from(String(line || ''))) {
+      const font = choosePdfFontForChar(item, char, usedFonts);
+      if (!font) continue;
+      const last = runs[runs.length - 1];
+      if (last && last.font === font) {
+        last.text += char;
+      } else {
+        runs.push({ font, text: char });
+      }
+    }
+    return runs;
+  }
+
+  function showPdfRun(writer, item, text, wordSpacing, charSpacing, useHexEncoding) {
+    if (Math.abs(wordSpacing) > 0.0001 || Math.abs(charSpacing) > 0.0001) {
+      writer.setWordSpacing(wordSpacing);
+      writer.setCharSpacing(charSpacing);
+      writer.showText(text, useHexEncoding);
+      writer.setWordSpacing(0);
+      writer.setCharSpacing(0);
+    } else {
+      writer.showText(text, useHexEncoding);
+    }
+  }
+
+  function showPdfLine(writer, item, line, lineIndex, lineCount, boxWidth, y, usedFonts) {
+    const text = String(line || '');
+    const isJustify = item.textAlign === 'justify'
+      && lineIndex < lineCount - 1
+      && /\S+\s+\S+/.test(text);
+    let wordSpacing = 0;
+    let outputText = text;
+    if (isJustify) {
+      const words = text.trim().split(/\s+/).filter(Boolean);
+      const wordsWidth = words.reduce((sum, word) => sum + measurePdfLine(word, item), 0);
+      wordSpacing = Math.max(0, (boxWidth - wordsWidth) / Math.max(1, words.length - 1));
+      outputText = text.trim().replace(/\s+/g, ' ');
+    }
+    const charSpacing = Number(item.letterSpacing) || 0;
+    const runs = textRunsForLine(item, outputText, usedFonts);
+    if (!runs.length) return;
+    let cursorX = linePdfX(item, outputText, boxWidth);
+    for (const run of runs) {
+      writer.setFont(run.font.resourceName, item.fontSize);
+      writer.setTextMatrix(1, 0, 0, 1, cursorX, y);
+      showPdfRun(writer, item, run.text, wordSpacing, charSpacing, run.font.embedded);
+      cursorX += measurePdfLine(run.text, item);
+    }
+  }
+
+  function addPdfDecoration(writer, item, x, y, width) {
+    writer.endText();
+    writer.setStrokingColor(...hexToRgb01(item.color));
+    writer.setLineWidth(Math.max(0.5, item.fontSize / 18));
+    if (item.underline) {
+      writer.moveTo(x, y - item.fontSize * 0.18);
+      writer.lineTo(x + width, y - item.fontSize * 0.18);
+      writer.stroke();
+    }
+    if (item.strike) {
+      writer.moveTo(x, y + item.fontSize * 0.32);
+      writer.lineTo(x + width, y + item.fontSize * 0.32);
+      writer.stroke();
+    }
+    writer.beginText();
+  }
+
+  function addTextItemToPdf(writer, item, pageHeight, usedFonts) {
+    const metrics = textMetrics(item);
+    const font = usedFonts.get(fontExportKey(item)) || usedFonts.get(fontExportKey(fallbackFontItem(item)));
+    if (!font) return;
+    const rgb = hexToRgb01(item.color);
+    const lineHeightPx = item.fontSize * item.lineHeight;
+    const ascent = item.fontSize * 0.78;
+
+    writer.beginText();
+    writer.setFont(font.resourceName, item.fontSize);
+    writer.setNonStrokingColor(...rgb);
+    metrics.lines.forEach((line, lineIndex) => {
+      const x = linePdfX(item, line, metrics.width);
+      const y = pageHeight - item.y - ascent - (lineIndex * lineHeightPx);
+      writer.setTextMatrix(1, 0, 0, 1, x, y);
+      showPdfLine(writer, item, line, lineIndex, metrics.lines.length, metrics.width, y, usedFonts);
+      if (item.underline || item.strike) {
+        const decorationWidth = item.textAlign === 'justify' && lineIndex < metrics.lines.length - 1
+          ? metrics.width
+          : measurePdfLine(line, item);
+        const decorationX = item.textAlign === 'justify' ? item.x : x;
+        addPdfDecoration(writer, item, decorationX, y, decorationWidth);
+        writer.setFont(font.resourceName, item.fontSize);
+        writer.setNonStrokingColor(...rgb);
+      }
+    });
+    writer.endText();
+  }
+
+  async function fontBytesForItem(item) {
+    if (isStandardPdfFontItem(item)) return null;
+    const key = fontExportKey(item);
+    if (exportFontBytes.has(key)) return exportFontBytes.get(key);
+    const regularKey = `${primaryFontName(item.fontFamily).toLowerCase()}|regular|normal`;
+    if (exportFontBytes.has(regularKey)) return exportFontBytes.get(regularKey);
+    const response = await fetch(builtInFontPath(item));
+    if (!response.ok) throw new Error(`Could not load font file for ${primaryFontName(item.fontFamily)}.`);
+    const bytes = await response.arrayBuffer();
+    exportFontBytes.set(key, bytes);
+    return bytes;
+  }
+
+  async function fontInfoForItem(item) {
+    const key = fontExportKey(item);
+    if (exportFontInfo.has(key)) return exportFontInfo.get(key);
+    const standardFont = standardPdfFontNameForItem(item);
+    if (standardFont) {
+      const info = {
+        key,
+        bytes: null,
+        item: { ...item },
+        ttf: null,
+        standardFont
+      };
+      exportFontInfo.set(key, info);
+      return info;
+    }
+    const bytes = await fontBytesForItem(item);
+    const info = {
+      key,
+      bytes,
+      item: { ...item },
+      ttf: parseExportFont(bytes)
+    };
+    exportFontInfo.set(key, info);
+    return info;
+  }
+
+  async function preparePdfFonts(doc, items) {
+    const manager = new window.CustomFontManager();
+    const usedFonts = new Map();
+    const usedCharsByKey = new Map();
+    const infoByKey = new Map();
+
+    async function ensureInfo(item) {
+      const info = await fontInfoForItem(item);
+      infoByKey.set(info.key, info);
+      return info;
+    }
+
+    for (const item of items) {
+      const text = String(item.text || '');
+      if (!text.trim()) continue;
+      const primary = await ensureInfo(item);
+      const fallback = await ensureInfo(fallbackFontItem(item));
+      for (const char of Array.from(text)) {
+        const info = fontHasGlyph(primary, char) ? primary : fallback;
+        if (!usedCharsByKey.has(info.key)) usedCharsByKey.set(info.key, new Set());
+        usedCharsByKey.get(info.key).add(char.charCodeAt(0));
+      }
+    }
+
+    let index = 1;
+    for (const [key, usedChars] of usedCharsByKey) {
+      const info = infoByKey.get(key);
+      if (!info) continue;
+      const resourceName = safePdfResourceName('F', index++);
+      if (info.standardFont) {
+        const ref = doc.createObject({
+          Type: 'Font',
+          Subtype: 'Type1',
+          BaseFont: info.standardFont,
+          Encoding: 'WinAnsiEncoding'
+        });
+        usedFonts.set(key, { resourceName, ref, embedded: false, info });
+        continue;
+      }
+      try {
+        const bytes = info.bytes;
+        const managerName = exportFontNameCache.get(key) || `${primaryFontName(info.item.fontFamily).replace(/[^A-Za-z0-9]+/g, '') || 'WriterFont'}${index}`;
+        exportFontNameCache.set(key, managerName);
+        manager.fonts.set(managerName, {
+          data: arrayBufferFromBytes(bytes),
+          cssLoaded: true
+        });
+        const ref = manager.embedFontInPDF(doc, managerName, usedChars);
+        usedFonts.set(key, { resourceName, ref, embedded: true, info });
+      } catch (err) {
+        console.warn('[writer-save-pdf] Font embed failed, using Helvetica fallback:', err);
+        const ref = doc.createObject({
+          Type: 'Font',
+          Subtype: 'Type1',
+          BaseFont: 'Helvetica',
+          Encoding: 'WinAnsiEncoding'
+        });
+        usedFonts.set(key, { resourceName, ref, embedded: false, info });
+      }
+    }
+    return usedFonts;
+  }
+
+  async function buildCanvasPdf() {
+    if (typeof window.PDFDocumentBuilder !== 'function' || typeof window.ContentStreamWriter !== 'function') {
+      throw new Error('Native PDF writer is not loaded.');
+    }
+    if (typeof window.CustomFontManager !== 'function') {
+      throw new Error('Font embedder is not loaded.');
+    }
+
+    const pageWidth = canvas.width;
+    const pageHeight = canvas.height;
+    commitEditor();
+    const doc = new window.PDFDocumentBuilder({ pdfVersion: '1.7' });
+    const usedFonts = await preparePdfFonts(doc, state.items);
+    const writer = new window.ContentStreamWriter();
+
+    writer.setNonStrokingColor(1, 1, 1);
+    writer.rectangle(0, 0, pageWidth, pageHeight);
+    writer.fill();
+    state.items.forEach((item) => {
+      if (String(item.text || '').trim()) addTextItemToPdf(writer, item, pageHeight, usedFonts);
+    });
+
+    const pagesRef = doc.createObject({
+      Type: 'Pages',
+      Kids: [],
+      Count: 1
+    });
+
+    const fontResources = {};
+    for (const font of usedFonts.values()) {
+      fontResources[font.resourceName] = { ref: font.ref.objNum, gen: 0 };
+    }
+    const contentRef = doc.createObject({}, writer.toBytes());
+    const pageRef = doc.createObject({
+      Type: 'Page',
+      Parent: { ref: pagesRef.objNum, gen: 0 },
+      MediaBox: [0, 0, pageWidth, pageHeight],
+      Contents: { ref: contentRef.objNum, gen: 0 },
+      Resources: {
+        Font: fontResources
+      }
+    });
+
+    doc.objects.get(pagesRef.objNum).dict.Kids = [{ ref: pageRef.objNum, gen: 0 }];
+
+    const catalogRef = doc.createObject({
+      Type: 'Catalog',
+      Pages: { ref: pagesRef.objNum, gen: 0 }
+    });
+    doc.rootNum = catalogRef.objNum;
+
+    return doc.build();
+  }
+
+  function downloadPdf(bytes) {
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'writer-canvas.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function saveCanvasPdf() {
+    const status = $('writerStatus');
+    try {
+      status.textContent = 'Saving PDF...';
+      downloadPdf(await buildCanvasPdf());
+      status.textContent = 'PDF saved.';
+    } catch (err) {
+      console.error('[writer-save-pdf]', err);
+      status.textContent = err && err.message ? err.message : 'Failed to save PDF.';
+    }
+  }
+
+  function canvasPoint(event) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - rect.left) / state.zoom,
+      y: (event.clientY - rect.top) / state.zoom
+    };
+  }
+
+  function hitTest(x, y) {
+    for (let i = state.items.length - 1; i >= 0; i--) {
+      const item = state.items[i];
+      const m = textMetrics(item);
+      if (x >= item.x - 4 && x <= item.x + m.width + 4 && y >= item.y - 4 && y <= item.y + m.height + 4) return item;
+    }
+    return null;
+  }
+
+  function commitEditor() {
+    const editor = state.editor;
+    if (!editor) return;
+    const item = state.items.find((entry) => entry.id === editor.dataset.itemId);
+    if (item) {
+      item.text = editor.value;
+      if (!item.text.trim()) {
+        state.items = state.items.filter((entry) => entry !== item);
+        state.selectedId = null;
+      }
+    }
+    editor.remove();
+    state.editor = null;
+    render();
+  }
+
+  function openEditor(item, selectAll) {
+    commitEditor();
+    state.selectedId = item.id;
+    const editor = document.createElement('textarea');
+    editor.className = 'text-editor';
+    editor.dataset.itemId = item.id;
+    editor.value = item.text;
+    applyEditorStyle(editor, item);
+    page.appendChild(editor);
+    state.editor = editor;
+    sizeEditor(editor, item);
+    setTimeout(() => {
+      editor.focus();
+      if (selectAll) editor.select();
+    }, 0);
+    editor.addEventListener('input', () => {
+      item.text = editor.value;
+      sizeEditor(editor, item);
+      render();
+    });
+    editor.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        commitEditor();
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault();
+        commitEditor();
+      }
+    });
+    editor.addEventListener('blur', () => setTimeout(() => {
+      if (document.activeElement && document.activeElement.closest('.props')) return;
+      commitEditor();
+    }, 120));
+    render();
+  }
+
+  function applyEditorStyle(editor, item) {
+    editor.style.left = `${item.x}px`;
+    editor.style.top = `${item.y}px`;
+    editor.style.fontFamily = item.fontFamily;
+    editor.style.fontSize = `${item.fontSize}px`;
+    editor.style.lineHeight = String(item.lineHeight);
+    editor.style.letterSpacing = `${item.letterSpacing}px`;
+    editor.style.color = item.color;
+    editor.style.fontWeight = item.fontWeight;
+    editor.style.fontStyle = item.fontStyle;
+    editor.style.textDecoration = `${item.underline ? 'underline ' : ''}${item.strike ? 'line-through' : ''}`.trim();
+    editor.style.textAlign = item.textAlign === 'justify' ? 'justify' : item.textAlign;
+  }
+
+  function sizeEditor(editor, item) {
+    const m = textMetrics(item);
+    editor.style.width = `${Math.max(80, m.width + 18)}px`;
+    editor.style.height = `${Math.max(item.fontSize * item.lineHeight + 8, m.height + 10)}px`;
+  }
+
+  function addTextAt(x, y) {
+    const item = {
+      id: `text-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      text: '',
+      x,
+      y,
+      ...state.style
+    };
+    state.items.push(item);
+    openEditor(item, false);
+  }
+
+  function applyStylePatch(patch) {
+    Object.assign(state.style, patch);
+    const item = activeItem();
+    if (item) {
+      Object.assign(item, patch);
+      if (state.editor) {
+        applyEditorStyle(state.editor, item);
+        sizeEditor(state.editor, item);
+      }
+    }
+    updatePanel();
+    render();
+  }
+
+  function updatePanel() {
+    const item = activeItem();
+    const style = item || state.style;
+    $('txt-font-family').value = style.fontFamily;
+    $('txt-font-size').value = style.fontSize;
+    $('txt-color-hex').value = style.color;
+    $('txt-color-btn').style.background = style.color;
+    $('txt-line-height').value = style.lineHeight;
+    $('txt-letter-spacing').value = style.letterSpacing;
+    document.querySelectorAll('[data-txt-style]').forEach((chip) => {
+      const type = chip.dataset.txtStyle;
+      chip.classList.toggle('active',
+        (type === 'bold' && style.fontWeight === 'bold') ||
+        (type === 'italic' && style.fontStyle === 'italic') ||
+        (type === 'underline' && !!style.underline) ||
+        (type === 'strike' && !!style.strike)
+      );
+    });
+    document.querySelectorAll('[data-txt-align]').forEach((chip) => {
+      chip.classList.toggle('active', chip.dataset.txtAlign === style.textAlign);
+    });
+  }
+
+  function setZoom(nextZoom) {
+    state.zoom = clamp(nextZoom, 0.35, 3);
+    page.style.transform = `scale(${state.zoom})`;
+    page.style.left = `${Math.max(24, (viewport.clientWidth - 612 * state.zoom) / 2)}px`;
+    page.style.top = `${Math.max(24, (viewport.clientHeight - 792 * state.zoom) / 2)}px`;
+    $('zoomDisplay').textContent = `${Math.round(state.zoom * 100)}%`;
+  }
+
+  canvas.addEventListener('mousedown', (event) => {
+    const p = canvasPoint(event);
+    const hit = hitTest(p.x, p.y);
+    if (hit) {
+      commitEditor();
+      state.selectedId = hit.id;
+      if (state.mode === 'select') {
+        state.drag = { id: hit.id, dx: p.x - hit.x, dy: p.y - hit.y };
+      } else {
+        openEditor(hit, false);
+      }
+      render();
+      updatePanel();
+      return;
+    }
+    if (state.mode === 'text') addTextAt(p.x, p.y);
+    else {
+      commitEditor();
+      state.selectedId = null;
+      render();
+      updatePanel();
+    }
+  });
+
+  canvas.addEventListener('dblclick', (event) => {
+    const p = canvasPoint(event);
+    const hit = hitTest(p.x, p.y);
+    if (hit) openEditor(hit, true);
+  });
+
+  window.addEventListener('mousemove', (event) => {
+    if (!state.drag) return;
+    const p = canvasPoint(event);
+    const item = state.items.find((entry) => entry.id === state.drag.id);
+    if (!item) return;
+    item.x = p.x - state.drag.dx;
+    item.y = p.y - state.drag.dy;
+    render();
+  });
+  window.addEventListener('mouseup', () => { state.drag = null; });
+
+  $('toolText').addEventListener('click', () => {
+    state.mode = 'text';
+    $('toolText').classList.add('active');
+    $('toolSelect').classList.remove('active');
+  });
+  $('toolSelect').addEventListener('click', () => {
+    commitEditor();
+    state.mode = 'select';
+    $('toolSelect').classList.add('active');
+    $('toolText').classList.remove('active');
+  });
+  $('deleteText').addEventListener('click', () => {
+    commitEditor();
+    if (!state.selectedId) return;
+    state.items = state.items.filter((item) => item.id !== state.selectedId);
+    state.selectedId = null;
+    render();
+  });
+  $('savePdf').addEventListener('click', saveCanvasPdf);
+
+  $('txt-font-family').addEventListener('change', (event) => applyStylePatch({ fontFamily: event.target.value }));
+  $('txt-font-size').addEventListener('input', (event) => applyStylePatch({ fontSize: clamp(cssNumber(event.target.value, 24), 4, 200) }));
+  $('txt-size-dec').addEventListener('click', () => applyStylePatch({ fontSize: clamp(cssNumber($('txt-font-size').value, 24) - 1, 4, 200) }));
+  $('txt-size-inc').addEventListener('click', () => applyStylePatch({ fontSize: clamp(cssNumber($('txt-font-size').value, 24) + 1, 4, 200) }));
+  $('txt-line-height').addEventListener('input', (event) => applyStylePatch({ lineHeight: clamp(cssNumber(event.target.value, 1.25), 0.8, 4) }));
+  $('txt-lh-dec').addEventListener('click', () => applyStylePatch({ lineHeight: Math.round(clamp(cssNumber($('txt-line-height').value, 1.25) - 0.05, 0.8, 4) * 100) / 100 }));
+  $('txt-lh-inc').addEventListener('click', () => applyStylePatch({ lineHeight: Math.round(clamp(cssNumber($('txt-line-height').value, 1.25) + 0.05, 0.8, 4) * 100) / 100 }));
+  $('txt-letter-spacing').addEventListener('input', (event) => applyStylePatch({ letterSpacing: clamp(cssNumber(event.target.value, 0), -4, 30) }));
+  $('txt-ls-dec').addEventListener('click', () => applyStylePatch({ letterSpacing: Math.round((clamp(cssNumber($('txt-letter-spacing').value, 0) - 0.1, -4, 30)) * 10) / 10 }));
+  $('txt-ls-inc').addEventListener('click', () => applyStylePatch({ letterSpacing: Math.round((clamp(cssNumber($('txt-letter-spacing').value, 0) + 0.1, -4, 30)) * 10) / 10 }));
+
+  document.querySelectorAll('[data-txt-style]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const item = activeItem();
+      const style = item || state.style;
+      const type = chip.dataset.txtStyle;
+      if (type === 'bold') applyStylePatch({ fontWeight: style.fontWeight === 'bold' ? 'normal' : 'bold' });
+      if (type === 'italic') applyStylePatch({ fontStyle: style.fontStyle === 'italic' ? 'normal' : 'italic' });
+      if (type === 'underline') applyStylePatch({ underline: !style.underline });
+      if (type === 'strike') applyStylePatch({ strike: !style.strike });
+    });
+  });
+  document.querySelectorAll('[data-txt-align]').forEach((chip) => {
+    chip.addEventListener('click', () => applyStylePatch({ textAlign: chip.dataset.txtAlign }));
+  });
+
+  function setColor(hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+    applyStylePatch({ color: hex });
+    $('txt-color-custom').value = hex;
+  }
+  const colors = ['#000000','#374151','#6b7280','#ef4444','#f97316','#f59e0b','#84cc16','#22c55e','#14b8a6','#06b6d4','#3b82f6','#6366f1','#8b5cf6','#a855f7','#d946ef','#ec4899','#ffffff','#f3f4f6','#fee2e2','#dbeafe'];
+  const grid = $('txt-color-grid');
+  colors.forEach((color) => {
+    const cell = document.createElement('div');
+    cell.className = 'txt-color-cell';
+    cell.style.background = color;
+    cell.addEventListener('click', () => {
+      setColor(color);
+      $('txt-color-popup').style.display = 'none';
+    });
+    grid.appendChild(cell);
+  });
+  $('txt-color-btn').addEventListener('click', () => {
+    $('txt-color-popup').style.display = $('txt-color-popup').style.display === 'none' ? 'block' : 'none';
+  });
+  $('txt-color-hex').addEventListener('input', (event) => setColor(event.target.value));
+  $('txt-color-apply').addEventListener('click', () => {
+    setColor($('txt-color-custom').value);
+    $('txt-color-popup').style.display = 'none';
+  });
+
+  $('txt-upload-font').addEventListener('click', () => $('txt-font-file').click());
+  function fontExt(fileName) {
+    const match = String(fileName || '').toLowerCase().match(/\.([^.]+)$/);
+    return match ? match[1] : '';
+  }
+
+  async function loadUploadedFontFace(name, file, bytes) {
+    const ext = fontExt(file.name);
+    if (ext === 'ttf') {
+      try {
+        const face = new FontFace(name, bytes);
+        await face.load();
+        return { face, converted: false, format: ext, exportBytes: bytes };
+      } catch (err) {
+        if (typeof window.keyfontConvertFontBytes !== 'function') throw err;
+      }
+    }
+    if (typeof window.keyfontConvertFontBytes !== 'function') {
+      throw new Error('KeyFont converter is not loaded for this font type.');
+    }
+    const converted = await window.keyfontConvertFontBytes(new Uint8Array(bytes), {
+      fileName: file.name,
+      targetFormat: 'ttf'
+    });
+    const face = new FontFace(name, converted.bytes);
+    await face.load();
+    return {
+      face,
+      converted: true,
+      format: converted.outputFormat || 'ttf',
+      exportBytes: converted.bytes.buffer.slice(
+        converted.bytes.byteOffset,
+        converted.bytes.byteOffset + converted.bytes.byteLength
+      )
+    };
+  }
+
+  $('txt-font-file').addEventListener('change', async () => {
+    const file = $('txt-font-file').files && $('txt-font-file').files[0];
+    $('txt-font-file').value = '';
+    if (!file) return;
+    const name = file.name.replace(/\.[^.]+$/, '') || 'CustomFont';
+    const meta = $('txt-font-meta');
+    try {
+      meta.textContent = `Loading ${name}...`;
+      const bytes = await file.arrayBuffer();
+      const loaded = await loadUploadedFontFace(name, file, bytes);
+      document.fonts.add(loaded.face);
+      const option = document.createElement('option');
+      option.value = `"${name}", sans-serif`;
+      option.textContent = name;
+      $('txt-font-family').appendChild(option);
+      $('txt-font-family').value = option.value;
+      ['regular|normal', 'bold|normal', 'regular|italic', 'bold|italic'].forEach((variant) => {
+        exportFontBytes.set(`${name.toLowerCase()}|${variant}`, loaded.exportBytes);
+      });
+      meta.textContent = loaded.converted
+        ? `${name} converted with KeyFont (${loaded.format}) and loaded.`
+        : `${name} loaded.`;
+      applyStylePatch({ fontFamily: option.value });
+    } catch (err) {
+      console.error('[writer-font-upload]', err);
+      meta.textContent = err && err.message ? err.message : `Failed to load ${name}.`;
+    }
+  });
+
+  const zoomIn = () => setZoom(state.zoom + 0.1);
+  const zoomOut = () => setZoom(state.zoom - 0.1);
+  $('zoomIn').addEventListener('click', zoomIn);
+  $('zoomOut').addEventListener('click', zoomOut);
+  $('zoomInSide').addEventListener('click', zoomIn);
+  $('zoomOutSide').addEventListener('click', zoomOut);
+  $('fullscreenBtn').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+  window.addEventListener('resize', () => setZoom(state.zoom));
+  document.addEventListener('keydown', (event) => {
+    if ((event.key === 'Delete' || event.key === 'Backspace') && !state.editor && state.selectedId) {
+      state.items = state.items.filter((item) => item.id !== state.selectedId);
+      state.selectedId = null;
+      render();
+    }
+  });
+
+  render();
+  updatePanel();
+  setZoom(1);
+  window.__writerCanvasState = state;
+  window.__writerCanvasBuildPdf = buildCanvasPdf;
+})();
+</script>
+</body>
+</html>

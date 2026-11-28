@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF editor</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f2f4f7; }
+  .kp-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 14px; background: #fff; border-bottom: 1px solid #e5e9f0; }
+  .kp-bar.bottom { border-bottom: 0; border-top: 1px solid #e5e9f0; justify-content: center; }
+  .kp-bar .kpw-btn { border-color: transparent; background: transparent; }
+  .kp-bar .kpw-btn:hover:not([disabled]) { background: #f2f5fa; }
+  .kp-bar .kpw-btn.kpw-primary, .kp-bar keypdf-save .kpw-btn:not([disabled]) { background: #2f6fe4; border-color: #2f6fe4; color: #fff; }
+  .kp-label { font-size: 13px; color: #344054; }
+  .kp-action { border: 1px solid #e0e5ee; background: #fff; border-radius: 9px; padding: 8px 12px; font-size: 13.5px; cursor: pointer; }
+  keypdf-editor { display: block; width: 100%; height: calc(100vh - 54px); }
+</style>
+<script type="module" src="https://keypdf.net/embed/keypdf-embed.js"></script>
+<script type="module" src="https://keypdf.net/embed/keypdf-widgets.js"></script>
+</head>
+<body>
+  <div class="kp-bar">
+    <keypdf-open for="kp">Open PDF</keypdf-open>
+    <keypdf-save for="kp">Save</keypdf-save>
+    <keypdf-pagination for="kp"></keypdf-pagination>
+    <keypdf-undo for="kp"></keypdf-undo>
+    <button class="kp-action" id="b5">Extract text</button>
+    <keypdf-toolbar for="kp" tools="edit,annotate,redact,forms,pages"></keypdf-toolbar>
+  </div>
+  <keypdf-editor id="kp"
+      config='{"apiKey":"kp_live_c0B7OwLG9y4KwYbz04FgbJoX","features":["edit","annotate","redact","forms","pages"],"layout":{"tools":false,"thumbnails":false},"branding":false,"download":false}'></keypdf-editor>
+  <script>
+    const kp = document.getElementById("kp");
+    const kpPickFile = () => new Promise(r => { const i = document.createElement("input"); i.type = "file"; i.accept = "application/pdf"; i.onchange = () => r(i.files[0] || null); i.click(); });
+    document.getElementById("b5").onclick = () => kp.exportText().then(text => console.log(text));
+  </script>
+</body>
+</html>

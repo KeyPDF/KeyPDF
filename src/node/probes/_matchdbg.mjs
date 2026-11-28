@@ -1,0 +1,21 @@
+import puppeteer from 'puppeteer';
+import { readFileSync } from 'node:fs';
+const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'], protocolTimeout: 500000 });
+const page = await browser.newPage();
+page.on('console', m => console.log('[con]', m.text().slice(0, 180)));
+page.on('pageerror', e => console.log('[perr]', e.message.slice(0, 180)));
+await page.goto('http://localhost:8000/final.html', { waitUntil: 'networkidle2', timeout: 60000 });
+await page.waitForFunction(() => typeof window.__pdfLoadBytes === 'function', { timeout: 30000 });
+await page.evaluate(async (b64) => {
+  window.__KP_OCR_MATCH_DEBUG = true;
+  const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  await window.__pdfLoadBytes(bytes, 'v.pdf');
+}, readFileSync('/tmp/tut01-clean.pdf').toString('base64'));
+await page.waitForFunction(() => document.querySelectorAll('.pdf-page canvas').length > 0, { timeout: 120000 });
+await new Promise(r => setTimeout(r, 3000));
+console.log('match module loaded:', await page.evaluate(() => !!window.__pdfOcrFontMatch));
+await page.evaluate(() => { window.__pdfJsonPageEditor.enter().catch(e => console.log('enter err', e.message)); });
+await page.waitForFunction(() => document.querySelectorAll('.json-page-host .json-edit-textbox').length > 0, { timeout: 480000, polling: 2000 });
+await new Promise(r => setTimeout(r, 3000));
+await browser.close();

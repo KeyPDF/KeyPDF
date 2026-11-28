@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyPDF — Developer console</title>
+<meta name="description" content="Manage your KeyPDF apps, API keys, and usage.">
+<style>
+  :root{
+    --accent:#2f6fe4; --accent-2:#4a86ff; --bg:#0b0f18; --panel:#111726; --panel-2:#0e1420;
+    --card:#141b2c; --line:#222c42; --line-2:#1a2336; --fg:#e8edf7; --mut:#8b97ad; --mut-2:#606d84;
+    --green:#37d67a; --amber:#f5a524; --red:#ff6b6b; --radius:14px;
+  }
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  html,body{ margin:0; height:100%; }
+  body{ background:var(--bg); color:var(--fg); font-family:Inter,system-ui,-apple-system,sans-serif; font-size:14px; line-height:1.5; }
+  a{ color:var(--accent-2); text-decoration:none; } a:hover{ text-decoration:underline; }
+  code{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  svg.ic{ width:16px; height:16px; flex:none; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  ::-webkit-scrollbar{ width:10px; height:10px; } ::-webkit-scrollbar-thumb{ background:var(--line); border-radius:8px; }
+
+  .btn{ display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:9px; padding:8px 14px; font-size:13.5px; font-weight:600; cursor:pointer; transition:.12s; }
+  .btn:hover{ border-color:var(--accent); } .btn-primary{ background:var(--accent); border-color:var(--accent); color:#fff; } .btn-primary:hover{ background:var(--accent-2); }
+  .btn-ghost{ background:transparent; } .btn:disabled{ opacity:.5; cursor:not-allowed; } .btn.full{ width:100%; justify-content:center; }
+  .btnsm{ padding:5px 10px; font-size:12.5px; }
+  .btn-danger{ background:var(--red); border-color:var(--red); color:#fff; } .btn-danger:hover{ border-color:var(--red); filter:brightness(1.08); }
+  .field{ width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--fg); border-radius:9px; padding:11px 13px; font-size:14px; margin-bottom:12px; }
+  .field:focus{ outline:none; border-color:var(--accent); }
+  label.lbl{ display:block; font-size:11.5px; color:var(--mut); margin:2px 0 6px; text-transform:uppercase; letter-spacing:.05em; font-weight:600; }
+  .err{ color:var(--red); font-size:13px; min-height:16px; }
+
+  /* ── Auth ── */
+  #authView{ max-width:400px; margin:60px auto; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:30px; }
+  #authView .authbrand{ display:block; text-align:center; font-weight:800; font-size:18px; margin:-6px 0 20px; color:var(--fg); text-decoration:none; }
+  #authView .authbrand:hover{ text-decoration:none; opacity:.85; } #authView .authbrand span{ color:var(--accent); }
+  #authView .authbrand small{ font-size:10.5px; font-weight:700; color:var(--mut); border:1px solid var(--line); border-radius:6px; padding:2px 7px; margin-left:5px; vertical-align:2px; }
+  #authView .backhome{ display:block; text-align:center; margin-top:18px; font-size:12.5px; color:var(--mut); }
+  #authView .backhome:hover{ color:var(--fg); }
+  #authView h2{ margin:0 0 4px; font-size:22px; } #authView .sub{ color:var(--mut); font-size:13.5px; margin:0 0 20px; }
+  .divider{ text-align:center; color:var(--mut-2); font-size:12px; margin:16px 0; position:relative; }
+  .divider::before,.divider::after{ content:''; position:absolute; top:50%; width:42%; height:1px; background:var(--line); } .divider::before{ left:0; } .divider::after{ right:0; }
+  .toggle{ text-align:center; font-size:13px; color:var(--mut); margin-top:16px; }
+  .pw-meter{ height:5px; background:var(--panel-2); border-radius:4px; overflow:hidden; margin:-4px 0 6px; } .pw-meter span{ display:block; height:100%; width:0; transition:.2s; }
+  .pw-hint{ font-size:12px; color:var(--mut); margin:-4px 0 10px; } .pw-hint.bad{ color:var(--red); } .pw-hint.ok{ color:var(--green); }
+
+  /* ── Shell ── */
+  .shell{ display:grid; grid-template-columns:248px 1fr; min-height:100vh; }
+  .sidebar{ background:var(--panel-2); border-right:1px solid var(--line); display:flex; flex-direction:column; padding:18px 14px; position:sticky; top:0; height:100vh; }
+  .logo{ font-weight:800; font-size:18px; padding:6px 8px 18px; } .logo span{ color:var(--accent); } .logo small{ font-size:10.5px; font-weight:700; color:var(--mut); border:1px solid var(--line); border-radius:6px; padding:2px 7px; margin-left:6px; vertical-align:2px; }
+  .navlink{ display:flex; align-items:center; gap:11px; padding:9px 11px; border-radius:9px; color:var(--mut); font-weight:600; font-size:13.5px; cursor:pointer; margin-bottom:2px; }
+  .navlink:hover{ background:var(--card); color:var(--fg); text-decoration:none; }
+  .navlink.on{ background:color-mix(in srgb,var(--accent) 16%,transparent); color:#fff; }
+  .navlink .ext{ margin-left:auto; opacity:.6; } .navlink svg.ic{ width:17px; height:17px; }
+  .navsep{ height:1px; background:var(--line); margin:12px 6px; }
+  .sidebar .grow{ flex:1; }
+  .help{ border:1px solid var(--line); background:var(--card); border-radius:12px; padding:13px; display:flex; gap:10px; align-items:flex-start; color:var(--fg); text-decoration:none; } .help:hover{ border-color:var(--accent); text-decoration:none; }
+  .help .ht{ font-weight:700; font-size:13px; } .help .hd{ color:var(--mut); font-size:12px; }
+
+  .content{ display:flex; flex-direction:column; min-width:0; }
+  .topbar{ display:flex; align-items:center; gap:14px; padding:14px 26px; border-bottom:1px solid var(--line); position:sticky; top:0; background:rgba(11,15,24,.85); backdrop-filter:blur(8px); z-index:5; }
+  .topbar .grow{ flex:1; }
+  .user{ display:flex; align-items:center; gap:9px; cursor:pointer; }
+  .avatar{ width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,#6b57ff,#2f6fe4); display:grid; place-items:center; font-weight:700; font-size:12.5px; color:#fff; }
+  .user .un{ font-weight:700; font-size:13.5px; } .user .ur{ color:var(--mut); font-size:11.5px; }
+
+  main{ padding:24px 30px; width:100%; }
+  h1{ font-size:24px; margin:0 0 3px; letter-spacing:-.01em; } .subtle{ color:var(--mut); font-size:13.5px; margin:0 0 22px; }
+
+  .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:22px; }
+  .stat{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; }
+  .stat .k{ color:var(--mut); font-size:12.5px; } .stat .v{ font-size:30px; font-weight:800; margin:6px 0 2px; letter-spacing:-.02em; } .stat .v small{ font-size:15px; color:var(--mut-2); font-weight:600; }
+  .stat .d{ color:var(--mut-2); font-size:12px; }
+  .bar{ height:7px; background:var(--panel-2); border-radius:6px; overflow:hidden; margin-top:8px; } .bar span{ display:block; height:100%; background:var(--accent); }
+
+  .cols{ display:grid; grid-template-columns:1fr 340px; gap:18px; align-items:start; }
+  @media (max-width:1080px){ .cols{ grid-template-columns:1fr; } .stats{ grid-template-columns:1fr; } .shell{ grid-template-columns:1fr; } .sidebar{ position:static; height:auto; flex-direction:row; align-items:center; overflow-x:auto; } .sidebar .grow,.help{ display:none; } }
+
+  .panel{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); }
+  .phead{ display:flex; align-items:center; gap:12px; padding:16px 18px; border-bottom:1px solid var(--line); } .phead h2{ font-size:15px; margin:0; } .phead .grow{ flex:1; }
+
+  /* app rows */
+  .app{ display:grid; grid-template-columns:1.7fr .8fr 1fr 1fr 1.5fr auto auto; gap:14px; align-items:center; padding:15px 18px; border-bottom:1px solid var(--line-2); }
+  .app:last-child{ border-bottom:0; }
+  .app .idcell{ display:flex; gap:11px; align-items:center; min-width:0; }
+  .aicon{ width:38px; height:38px; border-radius:10px; display:grid; place-items:center; font-weight:700; font-size:13px; color:#fff; flex:none; }
+  .app .nm{ font-weight:700; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .app .dm{ color:var(--mut); font-size:12px; }
+  .app .badge{ display:inline-block; margin-top:4px; font-size:10.5px; font-weight:600; color:#bcd0ff; background:color-mix(in srgb,var(--accent) 16%,transparent); border-radius:6px; padding:1px 7px; }
+  .colh{ font-size:10.5px; color:var(--mut-2); text-transform:uppercase; letter-spacing:.05em; font-weight:600; padding:0 18px 2px; }
+  .status{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--fg); } .dot{ width:8px; height:8px; border-radius:50%; background:var(--green); }
+  .metric{ font-weight:700; font-size:14px; } .metric small{ display:block; color:var(--mut); font-size:11px; font-weight:500; }
+  .muted{ color:var(--mut); font-size:12.5px; }
+  .keycell{ display:flex; align-items:center; gap:8px; }
+  .keybox{ background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font:12px ui-monospace,monospace; color:#cfe0ff; display:flex; align-items:center; gap:8px; min-width:0; }
+  .keybox .kv{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .iconbtn{ background:transparent; border:0; color:var(--mut); cursor:pointer; display:inline-flex; padding:3px; border-radius:6px; } .iconbtn:hover{ color:var(--fg); background:var(--card); }
+  .klink{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--accent-2); cursor:pointer; }
+  .appacts{ display:flex; flex-direction:column; gap:8px; }
+  .menu{ position:relative; }
+  .menupop{ position:absolute; right:0; top:26px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:6px; min-width:150px; z-index:8; box-shadow:0 12px 30px rgba(0,0,0,.4); }
+  .menupop button{ display:flex; align-items:center; gap:9px; width:100%; background:transparent; border:0; color:var(--fg); font-size:13px; padding:8px 10px; border-radius:7px; cursor:pointer; text-align:left; }
+  .menupop button:hover{ background:var(--panel-2); } .menupop button.danger{ color:var(--red); }
+  .graphwrap{ grid-column:1 / -1; margin-top:6px; padding-top:12px; border-top:1px dashed var(--line-2); }
+  .graphwrap .ghead{ display:flex; justify-content:space-between; margin-bottom:8px; } .graphwrap .gttl{ font-size:11px; color:var(--mut); text-transform:uppercase; letter-spacing:.04em; } .graphwrap .gtot{ font-size:12px; color:var(--mut); }
+  .graphwrap svg.chart{ display:block; width:100%; height:120px; overflow:visible; } .graphwrap .chart rect{ fill:var(--accent); } .graphwrap .chart rect:hover{ fill:var(--accent-2); } .graphwrap .chart .axis{ stroke:var(--line); } .graphwrap .chart text{ fill:var(--mut); font:10px system-ui; } .graphwrap .gempty{ color:var(--mut); font-size:13px; padding:8px 0; }
+  .emptyapps{ padding:44px; text-align:center; color:var(--mut); } .emptyapps h3{ color:var(--fg); margin:0 0 6px; font-size:16px; }
+
+  /* right rail */
+  .rail .panel{ margin-bottom:18px; padding:18px; }
+  .rail h2{ font-size:15px; margin:0 0 14px; }
+  .qstep{ display:flex; gap:12px; margin-bottom:15px; } .qstep .n{ width:24px; height:24px; border-radius:50%; background:color-mix(in srgb,var(--accent) 20%,transparent); color:var(--accent-2); display:grid; place-items:center; font-size:12px; font-weight:700; flex:none; }
+  .qstep .qt{ font-weight:700; font-size:13.5px; } .qstep .qd{ color:var(--mut); font-size:12.5px; margin-top:2px; }
+  .act{ display:flex; gap:11px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--line-2); } .act:first-child{ border-top:0; }
+  .act .aic{ width:30px; height:30px; border-radius:8px; background:var(--panel-2); display:grid; place-items:center; color:var(--accent-2); flex:none; }
+  .act .at{ font-size:13px; font-weight:600; } .act .ad{ color:var(--mut); font-size:11.5px; } .act .aw{ margin-left:auto; color:var(--mut-2); font-size:11px; white-space:nowrap; }
+
+  /* modal */
+  .scrim{ position:fixed; inset:0; background:rgba(4,7,13,.6); backdrop-filter:blur(3px); display:grid; place-items:center; z-index:30; padding:20px; }
+  .modal{ background:var(--panel); border:1px solid var(--line); border-radius:16px; width:min(560px,100%); max-height:90vh; overflow:auto; padding:24px; }
+  .modal h3{ margin:0 0 3px; font-size:19px; } .modal .mh{ color:var(--mut); font-size:13px; margin:0 0 18px; }
+  .platforms{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+  .plat{ border:1px solid var(--line); background:var(--card); border-radius:11px; padding:14px 10px; cursor:pointer; text-align:center; } .plat:hover{ border-color:var(--accent); }
+  .plat.sel{ border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent) inset; }
+  .plat .ico{ color:var(--accent-2); } .plat .ico svg.ic{ width:22px; height:22px; } .plat .pn{ font-size:12.5px; font-weight:600; margin-top:6px; }
+  .snippet{ background:var(--panel-2); border:1px solid var(--line); color:#dbe6ff; border-radius:10px; padding:12px 14px; font:12px/1.6 ui-monospace,monospace; overflow-x:auto; white-space:pre; }
+  .mrow{ display:flex; gap:10px; justify-content:flex-end; margin-top:8px; }
+  .copyrow{ display:flex; align-items:center; gap:10px; background:var(--panel-2); border:1px solid var(--line); border-radius:9px; padding:9px 12px; font:12.5px ui-monospace,monospace; color:#cfe0ff; }
+  .copyrow .grow{ flex:1; overflow:hidden; text-overflow:ellipsis; }
+  .placeholder{ padding:50px; text-align:center; color:var(--mut); } .placeholder h2{ color:var(--fg); }
+  .aicon.sm{ width:26px; height:26px; border-radius:7px; font-size:11px; }
+  .ub{ display:grid; grid-template-columns:220px 1fr 70px; gap:14px; align-items:center; padding:11px 0; border-top:1px solid var(--line-2); } .ub:first-child{ border-top:0; }
+  .ubn{ display:flex; align-items:center; gap:9px; font-weight:600; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ubbar{ height:9px; background:var(--panel-2); border-radius:6px; overflow:hidden; } .ubbar span{ display:block; height:100%; background:var(--accent); }
+  .ubv{ text-align:right; font-weight:700; font-size:13.5px; }
+</style>
+</head>
+<body>
+
+<!-- Auth (logged out) -->
+<div id="authView" hidden>
+  <a class="authbrand" href="./index.html">Key<span>PDF</span> <small>Enterprise</small></a>
+  <h2 id="authTitle">Sign in</h2>
+  <p class="sub" id="authSub">Access your KeyPDF console.</p>
+  <div class="err" id="authErr" style="margin-bottom:8px"></div>
+  <div id="paneSignin">
+    <input class="field" id="siEmail" type="email" placeholder="you@company.com" autocomplete="email">
+    <input class="field" id="siPassword" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="btn btn-primary full" id="signinBtn">Sign in</button>
+  </div>
+  <div id="paneSignup" hidden>
+    <input class="field" id="suEmail" type="email" placeholder="you@company.com" autocomplete="email">
+    <input class="field" id="suPassword" type="password" placeholder="Create a password" autocomplete="new-password">
+    <div class="pw-meter"><span id="pwBar"></span></div>
+    <div class="pw-hint" id="pwHint">At least 8 characters, with a letter and a number.</div>
+    <input class="field" id="suConfirm" type="password" placeholder="Confirm password" autocomplete="new-password">
+    <div class="pw-hint" id="matchHint"></div>
+    <button class="btn btn-primary full" id="signupBtn" disabled>Create account</button>
+  </div>
+  <div class="divider">or</div>
+  <button class="btn btn-ghost full" id="googleBtn">Continue with Google</button>
+  <div class="toggle"><span id="toggleText">Don’t have an account?</span> <a href="#" id="toggleLink">Create account</a></div>
+  <a class="backhome" href="./index.html">← Back to homepage</a>
+</div>
+
+<!-- Console (logged in) -->
+<div class="shell" id="dashView" hidden>
+  <aside class="sidebar">
+    <div class="logo">Key<span>PDF</span><small>Enterprise</small></div>
+    <div class="navlink on" data-view="overview"><span data-ic="home"></span> Overview</div>
+    <div class="navlink" data-view="apps"><span data-ic="box"></span> Apps</div>
+    <div class="navlink" data-view="usage"><span data-ic="analytics"></span> Usage</div>
+    <div class="navlink" data-view="team"><span data-ic="users"></span> Team</div>
+    <div class="navlink" data-view="billing"><span data-ic="billing"></span> Billing</div>
+    <div class="navsep"></div>
+    <a class="navlink" href="./docs.html"><span data-ic="docs"></span> Documentation <span class="ext" data-ic="external"></span></a>
+    <div class="navlink" data-view="settings"><span data-ic="settings"></span> Settings</div>
+    <div class="grow"></div>
+    <a class="help" href="mailto:hi@keypdf.net"><span data-ic="help" style="color:var(--accent-2)"></span><div><div class="ht">Need help?</div><div class="hd">Contact us at hi@keypdf.net</div></div></a>
+  </aside>
+
+  <div class="content">
+    <div class="topbar">
+      <div class="grow"></div>
+      <button class="btn btn-primary" id="newAppTop"><span data-ic="plus"></span> New app</button>
+      <div class="user" id="userMenu">
+        <div class="avatar" id="userAv">··</div>
+        <div><div class="un" id="userName">—</div><div class="ur" id="userRole">Admin</div></div>
+        <span data-ic="chevron" style="color:var(--mut)"></span>
+      </div>
+    </div>
+
+    <main>
+      <div id="viewOverview">
+        <h1>Developer console</h1>
+        <p class="subtle">Manage your apps, keys, and usage.</p>
+
+        <div class="stats">
+          <div class="stat"><div class="k">Total saves</div><div class="v" id="stTotal">0</div><div class="d">All-time document saves</div></div>
+          <div class="stat"><div class="k">Active apps</div><div class="v" id="stApps">0</div><div class="d">Across all environments</div></div>
+          <div class="stat"><div class="k">Monthly usage</div><div class="v"><span id="stMonth">0</span> <small>/ 50K</small></div><div class="d">Saves this month</div><div class="bar"><span id="stBar" style="width:0"></span></div></div>
+        </div>
+
+        <div class="cols">
+          <section class="panel">
+            <div class="phead"><h2>Your apps</h2><div class="grow"></div><button class="btn btn-ghost" id="newAppInline"><span data-ic="plus"></span> New app</button></div>
+            <div class="colh app" style="border:0;padding-top:10px;padding-bottom:0"><div>App</div><div>Status</div><div>Saves</div><div>Last active</div><div>API key</div><div></div><div></div></div>
+            <div id="appList"></div>
+          </section>
+
+          <aside class="rail">
+            <div class="panel">
+              <h2>Quick start</h2>
+              <div class="qstep"><div class="n">1</div><div><div class="qt">Create an app</div><div class="qd">Add your app name, domain, and choose how you’ll integrate KeyPDF.</div></div></div>
+              <div class="qstep"><div class="n">2</div><div><div class="qt">Copy the embed script</div><div class="qd">Grab your embed code and API key from the app.</div></div></div>
+              <div class="qstep"><div class="n">3</div><div><div class="qt">Start editing</div><div class="qd">Add the script to your site and start editing PDFs.</div></div></div>
+              <a href="./docs.html">View documentation <span data-ic="external" style="vertical-align:-2px"></span></a>
+            </div>
+            <div class="panel">
+              <h2>Recent activity</h2>
+              <div id="activity"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div id="viewApps" hidden></div>
+      <div id="viewUsage" hidden></div>
+      <div id="viewTeam" hidden></div>
+      <div id="viewPlaceholder" hidden><div class="placeholder"><h2 id="phTitle">Coming soon</h2><p id="phText"></p></div></div>
+    </main>
+  </div>
+</div>
+
+<script type="module">
+  import {
+    auth, db, onAuthStateChanged, signInWithGoogle, getRedirectResult,
+    createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut,
+    doc, getDoc, setDoc, deleteDoc, updateDoc, deleteField, collection, query, where, getDocs, serverTimestamp,
+    generateApiKey, randomId
+  } from './firebase-init.js';
+
+  getRedirectResult(auth).catch((e) => { if (e) err(prettyErr(e)); });
+
+  // ── Stripe Payment Links (one per paid plan) ──
+  // Paste the URLs from Stripe dashboard → Payment Links here. Each link must
+  // be a SUBSCRIPTION link with {"plan":"pro"} / {"plan":"business"} in its
+  // metadata (the billing webhook reads it). The Upgrade button appends
+  // ?client_reference_id=<key> so the payment lands on the right key.
+  // Leave empty until the links exist — Upgrade buttons stay hidden.
+  const STRIPE_LINKS = { pro: '', business: '' };
+  const PLAN_LABELS = { free: 'Free', pro: 'Pro', business: 'Business' };
+  function upgradeUrl(plan, key){
+    const link = STRIPE_LINKS[plan];
+    return link ? link + (link.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(key) : '';
+  }
+  // Menu entries for the plans above the key's current one (hidden until the
+  // Payment Links are configured).
+  function upgradeItems(key, plan){
+    const order = ['free','pro','business'];
+    return order.slice(order.indexOf(plan||'free')+1)
+      .filter(p => STRIPE_LINKS[p])
+      .map(p => '<button class="upg" data-url="'+esc(upgradeUrl(p,key))+'">'+ic('analytics')+' Upgrade to '+PLAN_LABELS[p]+'</button>')
+      .join('');
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const err = (m) => { $('authErr').textContent = m || ''; };
+  const esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // ── icons ──
+  const IP = {
+    home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
+    box:'<path d="M21 8v8a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/>',
+    analytics:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.1a4 4 0 0 1 0 7.75"/>',
+    billing:'<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+    docs:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
+    help:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.9" y1="4.9" x2="9.2" y2="9.2"/><line x1="14.8" y1="14.8" x2="19.1" y2="19.1"/><line x1="14.8" y1="9.2" x2="19.1" y2="4.9"/><line x1="4.9" y1="19.1" x2="9.2" y2="14.8"/>',
+    external:'<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+    plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    chevron:'<polyline points="6 9 12 15 18 9"/>',
+    copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    eye:'<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff:'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
+    dots:'<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>',
+    code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    builder:'<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>',
+    globe:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    react:'<circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="10" ry="4.3"/><ellipse cx="12" cy="12" rx="10" ry="4.3" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.3" transform="rotate(120 12 12)"/>',
+    edit:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+    cloud:'<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
+    grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+    save:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+    trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  };
+  const ic = (n) => '<svg class="ic" viewBox="0 0 24 24">' + (IP[n]||'') + '</svg>';
+  document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = ic(el.dataset.ic); });
+
+  const PLATFORMS = [
+    { id:'web', name:'Web / HTML', icon:'globe' }, { id:'react', name:'React', icon:'react' },
+    { id:'vue', name:'Vue', icon:'code' }, { id:'wordpress', name:'WordPress', icon:'edit' },
+    { id:'nextcloud', name:'Nextcloud', icon:'cloud' }, { id:'other', name:'Other', icon:'grid' },
+  ];
+  const platName = (id) => (PLATFORMS.find(p=>p.id===id)||{name:'Web'}).name;
+  const AV_COLORS = ['#3b82f6','#8b5cf6','#10b981','#f59e0b','#ec4899','#06b6d4'];
+  function avatarFor(name, key){ const initials=(name||'App').split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase(); let h=0; for(const c of key) h=(h*31+c.charCodeAt(0))>>>0; return { initials: esc(initials), color:AV_COLORS[h%AV_COLORS.length] }; }
+
+  function scriptFor(platform, key){
+    const loader='<script type="module" src="https://keypdf.net/embed/keypdf-embed.js"><\/script>';
+    const el='<keypdf-editor api-key="'+key+'" style="width:100%;height:800px"><\/keypdf-editor>';
+    switch(platform){
+      case 'react': return "import { KeyPDFEditor } from '@keypdf/sdk/react';\n\n<KeyPDFEditor apiKey=\""+key+"\" style={{ height: '80vh' }} />";
+      case 'wordpress': return '<!-- Add to a Custom HTML block -->\n'+loader+'\n'+el;
+      case 'nextcloud': return '<!-- App template. Allow keypdf.net (frame/script) + firestore (connect) in the page CSP. -->\n'+loader+'\n<keypdf-editor api-key="'+key+'" config=\'{"download":false}\' style="width:100%;height:80vh"><\/keypdf-editor>';
+      default: return loader+'\n'+el;
+    }
+  }
+  const mask = (k) => k.slice(0,8)+'••••••••••'+k.slice(-4);
+  function ago(ms){ if(!ms) return '—'; const s=Math.floor((Date.now()-ms)/1000); if(s<60)return 'just now'; const m=Math.floor(s/60); if(m<60)return m+' min ago'; const h=Math.floor(m/60); if(h<24)return h+(h===1?' hour':' hours')+' ago'; const d=Math.floor(h/24); return d+(d===1?' day':' days')+' ago'; }
+  const fmt = (n) => n>=1000 ? (n/1000).toFixed(n>=10000?0:1).replace(/\.0$/,'')+'K' : String(n);
+  function msOf(t){ return t && t.toMillis ? t.toMillis() : (typeof t==='number' ? t : 0); }
+  function monthSum(daily){ const d=new Date(); const pre='d'+d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0'); let s=0; for(const k in daily){ if(k.indexOf(pre)===0) s+=Number(daily[k])||0; } return s; }
+
+  // ── auth panes ──
+  function showMode(which){ err(''); const si=which==='signin'; $('paneSignin').hidden=!si; $('paneSignup').hidden=si; $('authTitle').textContent=si?'Sign in':'Create account'; $('authSub').textContent=si?'Access your KeyPDF console.':'Start embedding KeyPDF in minutes.'; $('toggleText').textContent=si?'Don’t have an account?':'Already have an account?'; $('toggleLink').textContent=si?'Create account':'Sign in'; }
+  $('toggleLink').onclick=(e)=>{ e.preventDefault(); showMode($('paneSignin').hidden?'signin':'signup'); };
+  function scorePassword(p){ let s=0; if(p.length>=8)s++; if(p.length>=12)s++; if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++; if(/\d/.test(p))s++; if(/[^A-Za-z0-9]/.test(p))s++; return Math.min(4,s); }
+  function passwordAcceptable(p){ return p.length>=8 && /[A-Za-z]/.test(p) && /\d/.test(p); }
+  function refreshSignupState(){ const pw=$('suPassword').value,confirm=$('suConfirm').value,score=scorePassword(pw); const bar=$('pwBar'),colors=['#ef4444','#f59e0b','#f59e0b','#22c55e','#16a34a'],widths=['15%','35%','55%','80%','100%']; bar.style.width=pw?widths[score]:'0'; bar.style.background=colors[score]; const hint=$('pwHint'); if(!pw){hint.textContent='At least 8 characters, with a letter and a number.';hint.className='pw-hint';} else if(!passwordAcceptable(pw)){hint.textContent='Too weak — use 8+ chars incl. a letter and a number.';hint.className='pw-hint bad';} else {hint.textContent=['','Weak','Fair','Good','Strong'][score]+' password.';hint.className='pw-hint ok';} const mh=$('matchHint'); if(!confirm){mh.textContent='';mh.className='pw-hint';} else if(confirm!==pw){mh.textContent='Passwords don’t match.';mh.className='pw-hint bad';} else {mh.textContent='Passwords match.';mh.className='pw-hint ok';} $('signupBtn').disabled=!(passwordAcceptable(pw)&&confirm===pw&&$('suEmail').value.trim()); }
+  ['suPassword','suConfirm','suEmail'].forEach(id=>$(id).addEventListener('input',refreshSignupState));
+  $('signinBtn').onclick=async()=>{ err(''); try{ await signInWithEmailAndPassword(auth,$('siEmail').value.trim(),$('siPassword').value);}catch(e){err(prettyErr(e));} };
+  $('signupBtn').onclick=async()=>{ err(''); const pw=$('suPassword').value; if(!passwordAcceptable(pw)){err('Password must be 8+ chars with a letter and a number.');return;} if(pw!==$('suConfirm').value){err('Passwords don’t match.');return;} try{ await createUserWithEmailAndPassword(auth,$('suEmail').value.trim(),pw);}catch(e){err(prettyErr(e));} };
+  $('googleBtn').onclick=async()=>{ err(''); try{ await signInWithGoogle();}catch(e){err(prettyErr(e));} };
+  function prettyErr(e){ const c=(e&&e.code)||''; if(c.includes('operation-not-allowed'))return 'Email sign-in isn’t enabled. Enable Email/Password in Firebase → Authentication.'; if(c.includes('invalid-credential')||c.includes('wrong-password'))return 'Wrong email or password.'; if(c.includes('user-not-found'))return 'No account with that email — create one.'; if(c.includes('email-already-in-use'))return 'That email already has an account — sign in.'; if(c.includes('weak-password'))return 'Password too weak (min 8 characters).'; if(c.includes('invalid-email'))return 'Enter a valid email.'; if(c.includes('too-many-requests'))return 'Too many attempts — wait and retry.'; if(c.includes('unauthorized-domain'))return 'Domain not authorized in Firebase → Authentication → Settings.'; if(c.includes('popup-closed')||c.includes('cancelled-popup'))return ''; return (e&&e.message)||'Something went wrong.'; }
+
+  // ── auth state ──
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      $('authView').hidden=true; $('dashView').hidden=false;
+      const nm=user.email||user.uid; $('userName').textContent=nm; $('userAv').textContent=(nm[0]||'U').toUpperCase()+(nm.split('@')[0][1]||'').toUpperCase();
+      await maybeAcceptInvite(user);   // if arriving via ?invite=, join before listing
+      loadApps(user);
+    } else if (new URLSearchParams(location.search).get('invite')) {
+      // Arrived on an invite link while signed out — prompt to sign in first.
+      $('authView').hidden=false; $('dashView').hidden=true; showMode('signin');
+      const b=$('authErr'); if(b) b.textContent='Sign in or create an account to accept your team invite.';
+    } else {
+      $('authView').hidden=false; $('dashView').hidden=true; showMode('signin');
+    }
+  });
+  $('userMenu').onclick = async () => {
+    if (await confirmModal({ title:'Sign out?', message:'You’ll be returned to the sign-in screen and need to sign in again to manage your apps.', confirm:'Sign out' }))
+      await signOut(auth);
+  };
+
+  // ── sidebar nav / views ──
+  const PLACE = { billing:['Billing','Plan, invoices, and payment method — coming soon.'], settings:['Settings','Account and security settings — coming soon.'] };
+  let APPS = [], curView = 'overview';
+  function setView(v){
+    curView = v;
+    ['viewOverview','viewApps','viewUsage','viewTeam','viewPlaceholder'].forEach(id => $(id).hidden = true);
+    if (v==='overview'){ $('viewOverview').hidden=false; renderOverview(); }
+    else if (v==='apps'){ $('viewApps').hidden=false; renderAppsView(); }
+    else if (v==='usage'){ $('viewUsage').hidden=false; renderUsageView(); }
+    else if (v==='team'){ $('viewTeam').hidden=false; renderTeamView(); }
+    else { $('viewPlaceholder').hidden=false; $('phTitle').textContent=PLACE[v][0]; $('phText').textContent=PLACE[v][1]; }
+  }
+  document.querySelectorAll('.navlink[data-view]').forEach(el => el.onclick = () => {
+    document.querySelectorAll('.navlink').forEach(n=>n.classList.remove('on')); el.classList.add('on');
+    setView(el.dataset.view);
+  });
+
+  // ── Teams state ──
+  let TEAMS = [];              // teams the signed-in user belongs to
+  const roleOf = (t,uid)=> (t && t.members && t.members[uid]) || null;
+  const isManager = (t,uid)=> ['owner','admin'].includes(roleOf(t,uid));
+
+  async function loadTeams(user){
+    try {
+      const snap = await getDocs(query(collection(db,'teams'), where('members.'+user.uid,'in',['owner','admin','member'])));
+      TEAMS = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+    } catch(_){ TEAMS = []; }
+  }
+
+  // ── load apps (personal + every team the user is on) ──
+  async function loadApps(user){
+    $('appList').innerHTML = '<div class="emptyapps">Loading…</div>';
+    await loadTeams(user);
+    const queries = [ getDocs(query(collection(db,'apiKeys'), where('owner','==',user.uid))) ];
+    for (const t of TEAMS) queries.push(getDocs(query(collection(db,'apiKeys'), where('team','==',t.id))));
+    let snaps;
+    try { snaps = await Promise.all(queries); }
+    catch(e){ $('appList').innerHTML='<div class="emptyapps">Couldn’t load apps. Publish enterprise/firestore.rules, then reload.</div>'; return; }
+    const seen = new Set(), apps=[];
+    for (const snap of snaps) for (const d of snap.docs){
+      if (seen.has(d.id)) continue; seen.add(d.id);
+      const key=d.id, data=d.data(); let saves=0, daily={}, last=0;
+      try { const u=await getDoc(doc(db,'usage',key)); if(u.exists()){ const ud=u.data(); saves=ud.saves||0; daily=ud.daily||{}; last=msOf(ud.lastSaveAt); } } catch(_){}
+      try { const km=await getDoc(doc(db,'keyMeta',key)); if(!km.exists() && data.owner===user.uid) await setDoc(doc(db,'keyMeta',key),{domains:data.domains||[],active:true,plan:'free',createdAt:serverTimestamp()}); } catch(_){}
+      const team = data.team ? TEAMS.find(t=>t.id===data.team) : null;
+      apps.push({ key, data, saves, daily, last, teamName: team ? team.name : null });
+    }
+    apps.sort((a,b)=>b.last-a.last);
+    APPS = apps; setView(curView);
+  }
+
+  // ── Team view ──
+  const ROLE_LABEL = { owner:'Owner', admin:'Admin', member:'Member' };
+  function renderTeamView(){
+    const uid = auth.currentUser.uid, host = $('viewTeam');
+    if (!TEAMS.length){
+      host.innerHTML = '<h1>Team</h1><p class="subtle">Share your apps with teammates — everyone on a team sees and (for admins) manages its API keys.</p>'
+        + '<div class="panel" style="padding:26px;text-align:center;margin-top:14px">'
+        + '<h3 style="margin:0 0 6px">You’re not on a team yet</h3>'
+        + '<p class="muted" style="margin:0 0 14px">Create one to invite teammates and share apps.</p>'
+        + '<button class="btn btn-primary" id="newTeamBtn">'+ic('plus')+' Create a team</button></div>';
+      $('newTeamBtn').onclick = createTeamFlow;
+      return;
+    }
+    let h = '<h1>Team</h1><p class="subtle">Manage members and shared apps.</p>';
+    for (const t of TEAMS){
+      const mgr = isManager(t, uid), owner = roleOf(t,uid)==='owner';
+      const members = Object.entries(t.members||{});
+      const teamApps = APPS.filter(a=>a.data.team===t.id).length;
+      h += '<div class="panel" style="padding:18px;margin-bottom:16px" data-team="'+esc(t.id)+'">'
+        + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
+        + '<h2 style="font-size:16px;margin:0;flex:1">'+esc(t.name)+' <span class="muted" style="font-weight:400;font-size:13px">· '+members.length+' member'+(members.length>1?'s':'')+' · '+teamApps+' app'+(teamApps===1?'':'s')+'</span></h2>'
+        + (mgr ? '<button class="btn btn-ghost btnsm invite" data-team="'+esc(t.id)+'" data-name="'+esc(t.name)+'">'+ic('plus')+' Invite</button>' : '')
+        + (owner ? '' : '<button class="btn btn-ghost btnsm leave" data-team="'+esc(t.id)+'">Leave</button>')
+        + '</div><div class="colh app" style="grid-template-columns:2fr 1fr auto;border:0;padding:10px 0 4px"><div>Member</div><div>Role</div><div></div></div>';
+      for (const [muid, role] of members){
+        const email = (t.memberEmails && t.memberEmails[muid]) || (muid===uid ? (auth.currentUser.email||'you') : muid.slice(0,10)+'…');
+        h += '<div class="app" style="grid-template-columns:2fr 1fr auto;align-items:center">'
+          + '<div class="nm">'+esc(email)+(muid===uid?' <span class="muted">(you)</span>':'')+'</div>'
+          + '<div>'+ (mgr && role!=='owner' && muid!==uid
+                ? '<select class="field roleSel" data-team="'+esc(t.id)+'" data-uid="'+esc(muid)+'" style="padding:4px 8px;width:auto">'
+                    + ['admin','member'].map(r=>'<option value="'+r+'"'+(r===role?' selected':'')+'>'+ROLE_LABEL[r]+'</option>').join('')+'</select>'
+                : '<span class="badge">'+ROLE_LABEL[role]+'</span>')
+          + '</div>'
+          + '<div>'+ (mgr && role!=='owner' && muid!==uid ? '<button class="iconbtn rm" data-team="'+esc(t.id)+'" data-uid="'+esc(muid)+'" title="Remove">'+ic('trash')+'</button>' : '')+'</div>'
+          + '</div>';
+      }
+      h += '</div>';
+    }
+    h += '<button class="btn btn-ghost" id="newTeamBtn2">'+ic('plus')+' Create another team</button>';
+    host.innerHTML = h;
+    $('newTeamBtn2').onclick = createTeamFlow;
+    host.querySelectorAll('.invite').forEach(el=>el.onclick=()=>inviteFlow(el.dataset.team, el.dataset.name));
+    host.querySelectorAll('.leave').forEach(el=>el.onclick=()=>leaveTeam(el.dataset.team));
+    host.querySelectorAll('.rm').forEach(el=>el.onclick=()=>removeMember(el.dataset.team, el.dataset.uid));
+    host.querySelectorAll('.roleSel').forEach(el=>el.onchange=()=>changeRole(el.dataset.team, el.dataset.uid, el.value));
+  }
+
+  async function createTeamFlow(){
+    const name = await promptModal({ title:'Create a team', label:'Team name', placeholder:'Acme Inc' });
+    if (!name) return;
+    const uid = auth.currentUser.uid, id = randomId('team_');
+    try {
+      await setDoc(doc(db,'teams',id), { name, members:{ [uid]:'owner' }, memberEmails:{ [uid]:(auth.currentUser.email||'') }, createdAt:serverTimestamp() });
+    } catch(err){ return confirmModal({ title:'Couldn’t create team', message:(err&&err.message)||'Publish the updated firestore.rules and try again.', confirm:'OK' }); }
+    await loadApps(auth.currentUser); setView('team');
+  }
+
+  async function inviteFlow(teamId, teamName){
+    const role = await choiceModal({ title:'Invite a teammate', message:'Members can see and use the team’s apps. Admins can also create apps and manage members.', choices:[['member','Member'],['admin','Admin']] });
+    if (!role) return;
+    const token = randomId('inv_');
+    try { await setDoc(doc(db,'teamInvites',token), { team:teamId, teamName, role, createdAt:serverTimestamp() }); }
+    catch(err){ return confirmModal({ title:'Couldn’t create invite', message:(err&&err.message)||'Try again.', confirm:'OK' }); }
+    const link = location.origin + location.pathname + '?invite=' + token;
+    await confirmModal({ title:'Invite link ready', message:'Send this single-use '+role+' invite link to your teammate. It works once.\n\n'+link, confirm:'Copy link', cancel:'Done' })
+      && navigator.clipboard && navigator.clipboard.writeText(link).catch(()=>{});
+  }
+
+  async function changeRole(teamId, muid, role){
+    try { await updateDoc(doc(db,'teams',teamId), { ['members.'+muid]: role }); }
+    catch(err){ await confirmModal({ title:'Couldn’t change role', message:(err&&err.message)||'Try again.', confirm:'OK' }); }
+    await loadApps(auth.currentUser); setView('team');
+  }
+  async function removeMember(teamId, muid){
+    if (!(await confirmModal({ title:'Remove member?', message:'They’ll lose access to this team’s apps.', confirm:'Remove', danger:true }))) return;
+    try { await updateDoc(doc(db,'teams',teamId), { ['members.'+muid]: deleteField(), ['memberEmails.'+muid]: deleteField() }); }
+    catch(err){ await confirmModal({ title:'Couldn’t remove', message:(err&&err.message)||'Try again.', confirm:'OK' }); }
+    await loadApps(auth.currentUser); setView('team');
+  }
+  async function leaveTeam(teamId){
+    if (!(await confirmModal({ title:'Leave team?', message:'You’ll lose access to this team’s apps.', confirm:'Leave', danger:true }))) return;
+    const uid = auth.currentUser.uid;
+    try { await updateDoc(doc(db,'teams',teamId), { ['members.'+uid]: deleteField(), ['memberEmails.'+uid]: deleteField() }); }
+    catch(err){ await confirmModal({ title:'Couldn’t leave', message:(err&&err.message)||'Try again.', confirm:'OK' }); }
+    await loadApps(auth.currentUser); setView('team');
+  }
+
+  // Accept an invite carried in ?invite=<token>. Runs after auth is known.
+  async function maybeAcceptInvite(user){
+    const token = new URLSearchParams(location.search).get('invite');
+    if (!token) return false;
+    // clear the param so a refresh doesn't re-run
+    history.replaceState(null,'',location.pathname);
+    let inv;
+    try { const s = await getDoc(doc(db,'teamInvites',token)); if(!s.exists()){ await confirmModal({ title:'Invite not found', message:'This invite link is invalid or already used.', confirm:'OK' }); return false; } inv = s.data(); }
+    catch(_){ return false; }
+    if (!(await confirmModal({ title:'Join '+(inv.teamName||'team')+'?', message:'You’ve been invited as '+(inv.role||'member')+'. You’ll be able to see this team’s apps.', confirm:'Join team', cancel:'Not now' }))) return false;
+    try {
+      // record which token we're redeeming (the rule cross-checks it), then add self
+      await setDoc(doc(db,'inviteClaims',user.uid), { token });
+      await updateDoc(doc(db,'teams',inv.team), { ['members.'+user.uid]: inv.role, ['memberEmails.'+user.uid]: (user.email||'') });
+      await deleteDoc(doc(db,'teamInvites',token)).catch(()=>{});   // single-use burn
+      await deleteDoc(doc(db,'inviteClaims',user.uid)).catch(()=>{});
+    } catch(err){ await confirmModal({ title:'Couldn’t join', message:(err&&err.message)||'The invite may have expired.', confirm:'OK' }); return false; }
+    return true;
+  }
+
+  function renderStats(apps){
+    const total=apps.reduce((s,a)=>s+a.saves,0);
+    const month=apps.reduce((s,a)=>s+monthSum(a.daily),0);
+    $('stTotal').textContent=fmt(total); $('stApps').textContent=apps.length;
+    $('stMonth').textContent=fmt(month); $('stBar').style.width=Math.min(100,(month/50000)*100)+'%';
+  }
+
+  function fillApps(host, apps){
+    if(!apps.length){ host.innerHTML='<div class="emptyapps"><h3>No apps yet</h3><p>Create your first app to get an API key and embed script.</p><button class="btn btn-primary emptynew" style="margin-top:6px"></button></div>'; const fb=host.querySelector('.emptynew'); fb.innerHTML=ic('plus')+' New app'; fb.onclick=openModal; return; }
+    host.innerHTML = apps.map(a=>appRow(a)).join('');
+    bindAppRows(host);
+  }
+  function bindAppRows(host){
+    host.querySelectorAll('[data-copy]').forEach(el=>el.onclick=()=>copyText(el.dataset.copy, el));
+    host.querySelectorAll('[data-reveal]').forEach(el=>el.onclick=()=>{ const box=el.closest('.keycell').querySelector('.kv'); const full=el.dataset.reveal; const shown=box.dataset.shown==='1'; box.textContent=shown?mask(full):full; box.dataset.shown=shown?'0':'1'; el.querySelector('.rl').textContent=shown?'Reveal':'Hide'; });
+    host.querySelectorAll('.graphbtn').forEach(el=>el.onclick=()=>{ const w=el.closest('.app').querySelector('.graphwrap'); if(!w.hidden){w.hidden=true;return;} let daily={}; try{daily=JSON.parse(decodeURIComponent(el.dataset.daily));}catch(_){}; w.innerHTML=renderGraph(daily); w.hidden=false; });
+    host.querySelectorAll('.dotsbtn').forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); const pop=el.nextElementSibling; document.querySelectorAll('.menupop').forEach(p=>{ if(p!==pop) p.hidden=true; }); pop.hidden=!pop.hidden; });
+    host.querySelectorAll('.del').forEach(el=>el.onclick=async()=>{ const k=el.dataset.k; if(!(await confirmModal({ title:'Delete app?', message:'This deletes the app and its API key. Any embed still using it will stop working. This can’t be undone.', confirm:'Delete app', danger:true })))return; try{ await deleteDoc(doc(db,'apiKeys',k)); await deleteDoc(doc(db,'keyMeta',k)).catch(()=>{}); }catch(err){ await confirmModal({ title:'Delete failed', message:(err&&err.message)||'Please try again.', confirm:'OK', cancel:'Close' }); } loadApps(auth.currentUser); });
+    host.querySelectorAll('.upg').forEach(el=>el.onclick=()=>{ window.open(el.dataset.url, '_blank', 'noopener'); });
+    document.addEventListener('click', ()=>document.querySelectorAll('.menupop').forEach(p=>p.hidden=true), { once:true });
+  }
+
+  // ── views ──
+  function renderOverview(){ renderStats(APPS); fillApps($('appList'), APPS); renderActivity(APPS); }
+
+  function renderAppsView(){
+    $('viewApps').innerHTML =
+      '<h1>Apps</h1><p class="subtle">Manage your apps and API keys.</p>'
+      + '<div class="panel"><div class="phead"><h2>Your apps ('+APPS.length+')</h2><div class="grow"></div><button class="btn btn-ghost" id="newAppApps"></button></div>'
+      + '<div class="colh app" style="border:0;padding-top:10px;padding-bottom:0"><div>App</div><div>Status</div><div>Saves</div><div>Last active</div><div>API key</div><div></div><div></div></div>'
+      + '<div id="appListFull"></div></div>';
+    $('newAppApps').innerHTML = ic('plus')+' New app'; $('newAppApps').onclick=openModal;
+    fillApps($('appListFull'), APPS);
+  }
+
+  function aggregateDaily(apps){ const agg={}; apps.forEach(a=>{ for(const k in a.daily) agg[k]=(agg[k]||0)+(Number(a.daily[k])||0); }); return agg; }
+  function renderUsageView(){
+    const total=APPS.reduce((s,a)=>s+a.saves,0), month=APPS.reduce((s,a)=>s+monthSum(a.daily),0), maxS=Math.max(1,...APPS.map(a=>a.saves));
+    const bars=APPS.slice().sort((x,y)=>y.saves-x.saves).map(a=>{ const av=avatarFor(a.data.appName,a.key);
+      return '<div class="ub"><div class="ubn"><span class="aicon sm" style="background:'+av.color+'">'+av.initials+'</span> '+esc(a.data.appName||'App')+'</div><div class="ubbar"><span style="width:'+(a.saves/maxS*100).toFixed(1)+'%"></span></div><div class="ubv">'+fmt(a.saves)+'</div></div>'; }).join('');
+    $('viewUsage').innerHTML =
+      '<h1>Usage</h1><p class="subtle">Saves across all your apps.</p>'
+      + '<div class="stats"><div class="stat"><div class="k">Total saves</div><div class="v">'+fmt(total)+'</div><div class="d">All-time document saves</div></div>'
+      + '<div class="stat"><div class="k">This month</div><div class="v">'+fmt(month)+' <small>/ 50K</small></div><div class="d">Saves this month</div><div class="bar"><span style="width:'+Math.min(100,month/50000*100)+'%"></span></div></div>'
+      + '<div class="stat"><div class="k">Active apps</div><div class="v">'+APPS.length+'</div><div class="d">Across all environments</div></div></div>'
+      + '<div class="panel" style="padding:18px;margin-bottom:18px"><h2 style="font-size:15px;margin:0 0 6px">All apps · last 30 days</h2><div class="graphwrap" style="border-top:0;margin:0;padding:0">'+renderGraph(aggregateDaily(APPS))+'</div></div>'
+      + '<div class="panel" style="padding:18px"><h2 style="font-size:15px;margin:0 0 12px">Saves by app</h2>'+(total?bars:'<div class="muted">No saves recorded yet.</div>')+'</div>';
+  }
+
+  function appRow(a){
+    const key=a.key, data=a.data, av=avatarFor(data.appName,key);
+    const domain = (data.domains&&data.domains.length) ? data.domains[0] : 'any domain';
+    const restricted = (data.domains&&data.domains.length) ? 'Restricted domain' : 'Any domain';
+    const uid = auth.currentUser && auth.currentUser.uid;
+    // For team apps, only managers may delete; members get a read-only view.
+    const team = data.team ? TEAMS.find(t=>t.id===data.team) : null;
+    const canManage = !data.team || (team && isManager(team, uid));
+    const teamBadge = a.teamName ? ' <span class="badge" style="background:color-mix(in srgb,var(--accent) 18%,transparent);color:#cfe0ff">'+ic('users')+' '+esc(a.teamName)+'</span>' : '';
+    return '<div class="app">'
+      + '<div class="idcell"><div class="aicon" style="background:'+av.color+'">'+av.initials+'</div>'
+        + '<div><div class="nm">'+esc(data.appName||'App')+'</div><div class="dm">'+esc(domain)+'</div>'
+        + '<div class="badge">'+esc(platName(data.platform))+'</div>'+teamBadge+'</div></div>'
+      + '<div><span class="status"><span class="dot"></span> Active · '+esc(PLAN_LABELS[data.plan]||data.plan||'Free')+'</span></div>'
+      + '<div><span class="metric">'+fmt(a.saves)+'<small>'+restricted+'</small></span></div>'
+      + '<div><span class="muted">'+ago(a.last)+'</span></div>'
+      + '<div class="keycell"><div class="keybox"><span class="kv" data-shown="0">'+mask(key)+'</span>'
+        + '<button class="iconbtn" data-copy="'+key+'" title="Copy">'+ic('copy')+'</button></div>'
+        + '<span class="klink" data-reveal="'+key+'">'+ic('eye')+'<span class="rl">Reveal</span></span></div>'
+      + '<div class="appacts">'
+        + '<a class="klink" href="./builder.html?key='+encodeURIComponent(key)+'">'+ic('code')+' Builder</a>'
+        + '<span class="klink graphbtn" data-daily="'+encodeURIComponent(JSON.stringify(a.daily))+'">'+ic('analytics')+' Analytics</span></div>'
+      + '<div class="menu"><button class="iconbtn dotsbtn">'+ic('dots')+'</button>'
+        + '<div class="menupop" hidden>'
+          + '<button data-copy="'+key+'">'+ic('copy')+' Copy API key</button>'
+          + upgradeItems(key, data.plan)
+          + '<button onclick="location.href=\'./docs.html\'">'+ic('docs')+' Documentation</button>'
+          + (canManage ? '<button class="danger del" data-k="'+key+'">'+ic('trash')+' Delete app</button>' : '<button disabled style="opacity:.5">'+ic('trash')+' Manager-only</button>')
+        + '</div></div>'
+      + '<div class="graphwrap" hidden></div>'
+    + '</div>';
+  }
+
+  function renderActivity(apps){
+    const acts = apps.filter(a=>a.last).slice(0,6).map(a=>{
+      const av=avatarFor(a.data.appName,a.key);
+      return '<div class="act"><div class="aic">'+ic('save')+'</div><div><div class="at">Document saved</div><div class="ad">'+esc(a.data.appName||'App')+'</div></div><div class="aw">'+ago(a.last)+'</div></div>';
+    });
+    $('activity').innerHTML = acts.length ? acts.join('') : '<div class="muted" style="padding:6px 0">No activity yet. Saves from your embeds show up here.</div>';
+  }
+
+  function copyText(t, el){ navigator.clipboard.writeText(t); const lab=el.querySelector('.rl'); if(lab){const o=lab.textContent;lab.textContent='Copied!';setTimeout(()=>lab.textContent=o,1200);} }
+
+  // Custom confirm dialog (replaces window.confirm) — resolves true/false.
+  function confirmModal(opts){
+    return new Promise((resolve)=>{
+      const scrim=document.createElement('div'); scrim.className='scrim';
+      scrim.innerHTML='<div class="modal" style="max-width:420px">'
+        + '<h3>'+esc(opts.title||'Are you sure?')+'</h3>'
+        + '<p class="mh" style="margin-bottom:20px">'+esc(opts.message||'')+'</p>'
+        + '<div class="mrow"><button class="btn btn-ghost" data-x>'+esc(opts.cancel||'Cancel')+'</button>'
+        + '<button class="btn '+(opts.danger?'btn-danger':'btn-primary')+'" data-ok>'+esc(opts.confirm||'Confirm')+'</button></div></div>';
+      document.body.appendChild(scrim);
+      const done=(v)=>{ document.removeEventListener('keydown',onKey); scrim.remove(); resolve(v); };
+      const onKey=(e)=>{ if(e.key==='Escape') done(false); if(e.key==='Enter') done(true); };
+      scrim.addEventListener('click',(e)=>{ if(e.target===scrim) done(false); });
+      scrim.querySelector('[data-x]').onclick=()=>done(false);
+      scrim.querySelector('[data-ok]').onclick=()=>done(true);
+      document.addEventListener('keydown',onKey);
+      scrim.querySelector('[data-ok]').focus();
+    });
+  }
+
+  // Text-input modal — resolves the trimmed value, or '' on cancel.
+  function promptModal(opts){
+    return new Promise((resolve)=>{
+      const scrim=document.createElement('div'); scrim.className='scrim';
+      scrim.innerHTML='<div class="modal" style="max-width:420px">'
+        + '<h3>'+esc(opts.title||'')+'</h3>'
+        + '<label class="lbl">'+esc(opts.label||'')+'</label>'
+        + '<input class="field" id="pmIn" placeholder="'+esc(opts.placeholder||'')+'" maxlength="60" autocomplete="off">'
+        + '<div class="mrow" style="margin-top:18px"><button class="btn btn-ghost" data-x>Cancel</button>'
+        + '<button class="btn btn-primary" data-ok>'+esc(opts.confirm||'Create')+'</button></div></div>';
+      document.body.appendChild(scrim);
+      const inp=scrim.querySelector('#pmIn');
+      const done=(v)=>{ document.removeEventListener('keydown',onKey); scrim.remove(); resolve(v); };
+      const ok=()=>done((inp.value||'').trim());
+      const onKey=(e)=>{ if(e.key==='Escape') done(''); if(e.key==='Enter') ok(); };
+      scrim.addEventListener('click',(e)=>{ if(e.target===scrim) done(''); });
+      scrim.querySelector('[data-x]').onclick=()=>done('');
+      scrim.querySelector('[data-ok]').onclick=ok;
+      document.addEventListener('keydown',onKey); inp.focus();
+    });
+  }
+
+  // Single-choice modal — choices=[[value,label],…]; resolves value or ''.
+  function choiceModal(opts){
+    return new Promise((resolve)=>{
+      const scrim=document.createElement('div'); scrim.className='scrim';
+      scrim.innerHTML='<div class="modal" style="max-width:420px">'
+        + '<h3>'+esc(opts.title||'')+'</h3>'
+        + (opts.message?'<p class="mh" style="margin-bottom:16px">'+esc(opts.message)+'</p>':'')
+        + '<div class="mrow" style="justify-content:flex-start;flex-wrap:wrap">'
+        + opts.choices.map(([v,l])=>'<button class="btn btn-ghost" data-v="'+esc(v)+'">'+esc(l)+'</button>').join('')
+        + '</div><div class="mrow" style="margin-top:14px"><button class="btn btn-ghost" data-x>Cancel</button></div></div>';
+      document.body.appendChild(scrim);
+      const done=(v)=>{ document.removeEventListener('keydown',onKey); scrim.remove(); resolve(v); };
+      const onKey=(e)=>{ if(e.key==='Escape') done(''); };
+      scrim.addEventListener('click',(e)=>{ if(e.target===scrim) done(''); });
+      scrim.querySelector('[data-x]').onclick=()=>done('');
+      scrim.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>done(b.dataset.v));
+      document.addEventListener('keydown',onKey);
+    });
+  }
+
+  // Team picker for the create-app modal — only teams where the user is a
+  // manager (owner/admin), since the rules require manager rights to create a
+  // key into a team. Personal (no team) is the default.
+  function ownerTeamSelect(){
+    const uid = auth.currentUser && auth.currentUser.uid;
+    const managed = TEAMS.filter(t=>isManager(t,uid));
+    if (!managed.length) return '';
+    return '<label class="lbl">Owner</label><select class="field" id="mTeam">'
+      + '<option value="">Personal (just me)</option>'
+      + managed.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+' (team)</option>').join('')
+      + '</select>';
+  }
+
+  // ── New app modal ──
+  let modalPlatform='web';
+  function openModal(){
+    const scrim=document.createElement('div'); scrim.className='scrim'; scrim.id='appModal';
+    scrim.innerHTML='<div class="modal" id="modalInner"></div>';
+    document.body.appendChild(scrim);
+    scrim.addEventListener('click',(e)=>{ if(e.target===scrim) scrim.remove(); });
+    modalPlatform='web'; renderModalForm();
+  }
+  function renderModalForm(){
+    $('modalInner').innerHTML =
+      '<h3>Create an app</h3><p class="mh">Name it, pick your platform, and get an API key + embed script.</p>'
+      + '<label class="lbl">App name</label><input class="field" id="mName" placeholder="Web editor" maxlength="60">'
+      + '<label class="lbl">Platform</label><div class="platforms" id="mPlat"></div>'
+      + '<label class="lbl">Allowed domains <span style="text-transform:none">(comma-separated — recommended for production; empty = works anywhere)</span></label><input class="field" id="mDom" placeholder="app.acme.com, acme.com">'
+      + ownerTeamSelect()
+      + '<div class="err" id="mErr"></div>'
+      + '<div class="mrow"><button class="btn btn-ghost" id="mCancel">Cancel</button><button class="btn btn-primary" id="mCreate">Create app</button></div>';
+    $('mPlat').innerHTML = PLATFORMS.map(p=>'<div class="plat'+(p.id===modalPlatform?' sel':'')+'" data-p="'+p.id+'"><div class="ico">'+ic(p.icon)+'</div><div class="pn">'+p.name+'</div></div>').join('');
+    $('mPlat').querySelectorAll('.plat').forEach(el=>el.onclick=()=>{ modalPlatform=el.dataset.p; renderModalForm(); });
+    $('mCancel').onclick=()=>$('appModal').remove();
+    $('mName').focus();
+    $('mCreate').onclick=createApp;
+  }
+  async function createApp(){
+    const user=auth.currentUser; if(!user) return;
+    const name=$('mName').value.trim()||'My app';
+    const domains=$('mDom').value.split(',').map(s=>s.trim()).filter(Boolean);
+    $('mErr').textContent=''; $('mCreate').disabled=true; $('mCreate').textContent='Creating…';
+    const teamSel = $('mTeam'); const teamId = teamSel ? teamSel.value : '';
+    try{
+      const key=generateApiKey();
+      const appDoc={ owner:user.uid, email:user.email||'', domains, appName:name, platform:modalPlatform, plan:'free', createdAt:serverTimestamp() };
+      if (teamId) appDoc.team=teamId;
+      await setDoc(doc(db,'apiKeys',key), appDoc);
+      await setDoc(doc(db,'keyMeta',key),{ domains, active:true, plan:'free', createdAt:serverTimestamp() });
+      renderModalDone(key, name, modalPlatform);
+    }catch(e){
+      const perm=/permission|insufficient/i.test((e&&e.message)||'');
+      $('mErr').innerHTML = perm ? 'Missing permissions — publish <b>enterprise/firestore.rules</b> in Firebase (project keypdf-enterprise → Firestore → Rules), then retry.' : esc((e&&e.message)||'Could not create the app.');
+      $('mCreate').disabled=false; $('mCreate').textContent='Create app';
+    }
+  }
+  function renderModalDone(key, name, platform){
+    $('modalInner').innerHTML =
+      '<h3>'+ic('save')+' “'+esc(name)+'” is ready</h3><p class="mh">Copy your key and embed script.</p>'
+      + '<label class="lbl">API key</label><div class="copyrow"><span class="grow" id="dKey">'+key+'</span><button class="iconbtn" id="dKeyCopy" title="Copy">'+ic('copy')+'</button></div>'
+      + '<label class="lbl" style="margin-top:14px">Embed script · '+esc(platName(platform))+'</label><div class="snippet" id="dScript">'+esc(scriptFor(platform,key))+'</div>'
+      + '<div class="mrow" style="margin-top:16px"><a class="btn btn-ghost" href="./builder.html?key='+encodeURIComponent(key)+'">'+ic('builder')+' Open builder</a><button class="btn btn-primary" id="mDone">Done</button></div>';
+    $('modalInner').querySelector('h3 svg').style.color='var(--green)';
+    $('dKeyCopy').onclick=()=>{ navigator.clipboard.writeText(key); $('dKeyCopy').innerHTML=ic('save'); };
+    $('mDone').onclick=()=>{ $('appModal').remove(); loadApps(auth.currentUser); };
+  }
+  $('newAppTop').onclick=openModal; $('newAppInline').onclick=openModal;
+
+  // ── saves graph ──
+  function renderGraph(daily, days=30){
+    const today=new Date(), series=[];
+    for(let i=days-1;i>=0;i--){ const dt=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate()-i)); const k='d'+dt.getUTCFullYear()+String(dt.getUTCMonth()+1).padStart(2,'0')+String(dt.getUTCDate()).padStart(2,'0'); series.push({date:dt,count:Number(daily[k])||0}); }
+    const total=series.reduce((a,b)=>a+b.count,0);
+    const head='<div class="ghead"><span class="gttl">Saves · last '+days+' days</span><span class="gtot">'+total+' total</span></div>';
+    if(!total) return head+'<div class="gempty">No saves recorded yet in this window.</div>';
+    const W=760,H=120,pad=4,max=Math.max(...series.map(s=>s.count)),bw=(W-pad*2)/series.length; let bars='',ticks='';
+    series.forEach((s,i)=>{ const h=s.count?Math.max(2,(s.count/max)*(H-22)):0,x=pad+i*bw,y=H-16-h; bars+='<rect x="'+(x+1).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+Math.max(1,bw-2).toFixed(1)+'" height="'+h.toFixed(1)+'"><title>'+s.date.toISOString().slice(0,10)+': '+s.count+'</title></rect>'; if(i===0||i===series.length-1||i===Math.floor(series.length/2)) ticks+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-3)+'" text-anchor="middle">'+s.date.toISOString().slice(5,10)+'</text>'; });
+    return head+'<svg class="chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><line class="axis" x1="'+pad+'" y1="'+(H-16)+'" x2="'+(W-pad)+'" y2="'+(H-16)+'"/>'+bars+ticks+'<text x="'+pad+'" y="10">'+max+'</text></svg>';
+  }
+</script>
+</body>
+</html>

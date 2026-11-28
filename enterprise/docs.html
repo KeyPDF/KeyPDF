@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyPDF API — Developer documentation</title>
+<meta name="description" content="Integrate the KeyPDF editor into any web app with an API key. Configuration, methods, PDF operations, events, and save-destination webhooks.">
+<style>
+  :root{ --accent:#2f6fe4; --bg:#0f1420; --panel:#151b2b; --card:#1b2333; --line:#26304a; --fg:#e6ebf5; --mut:#93a0b8; --code:#0b101b; --green:#3ddc84; }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; scroll-padding-top:72px; }
+  body{ margin:0; background:var(--bg); color:var(--fg); font-family:Inter,system-ui,sans-serif; font-size:15px; line-height:1.65; }
+  a{ color:var(--accent); text-decoration:none; } a:hover{ text-decoration:underline; }
+  code{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.87em; background:#20293d; padding:1.5px 5px; border-radius:5px; color:#cfe0ff; }
+  pre{ background:var(--code); border:1px solid var(--line); border-radius:11px; padding:15px 17px; overflow:auto; margin:12px 0; }
+  pre code{ background:none; padding:0; color:#dbe6ff; font-size:13px; line-height:1.6; }
+  header{ position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:14px; padding:13px 22px; background:rgba(15,20,32,.86); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  header .logo{ font-weight:800; font-size:16px; } header .logo span{ color:var(--accent); }
+  header .tag{ font-size:12px; color:var(--mut); border:1px solid var(--line); padding:2px 8px; border-radius:20px; }
+  header .grow{ flex:1; }
+  header a.top{ font-size:13.5px; color:var(--fg); }
+  .layout{ display:grid; grid-template-columns:238px 1fr; max-width:1180px; margin:0 auto; }
+  nav.side{ position:sticky; top:56px; align-self:start; height:calc(100vh - 56px); overflow:auto; padding:22px 14px 40px; border-right:1px solid var(--line); }
+  nav.side h4{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); margin:18px 8px 6px; }
+  nav.side a{ display:block; padding:6px 9px; border-radius:7px; color:var(--mut); font-size:13.5px; }
+  nav.side a:hover{ background:var(--panel); color:var(--fg); text-decoration:none; }
+  nav.side a.on{ background:color-mix(in srgb,var(--accent) 18%,transparent); color:#fff; }
+  main{ padding:30px 40px 120px; min-width:0; max-width:820px; }
+  main h1{ font-size:30px; margin:6px 0 4px; }
+  main .lede{ color:var(--mut); font-size:16px; margin:0 0 26px; }
+  section{ padding-top:20px; margin-top:20px; border-top:1px solid var(--line); }
+  section:first-of-type{ border-top:0; }
+  h2{ font-size:22px; margin:8px 0 10px; scroll-margin-top:70px; }
+  h3{ font-size:16px; margin:22px 0 6px; }
+  table{ width:100%; border-collapse:collapse; margin:12px 0; font-size:13.5px; }
+  th,td{ text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ color:var(--mut); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  td code{ white-space:nowrap; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:15px 18px; margin:14px 0; }
+  .note{ border-left:3px solid var(--accent); background:color-mix(in srgb,var(--accent) 8%,transparent); border-radius:0 10px 10px 0; padding:11px 15px; margin:14px 0; font-size:14px; }
+  .warn{ border-left:3px solid #f5a524; background:color-mix(in srgb,#f5a524 8%,transparent); border-radius:0 10px 10px 0; padding:11px 15px; margin:14px 0; font-size:14px; }
+  .pill{ display:inline-block; font-size:11px; background:#20293d; color:#9fb4d8; border:1px solid var(--line); border-radius:20px; padding:1px 9px; margin-left:6px; vertical-align:middle; }
+  footer{ border-top:1px solid var(--line); color:var(--mut); font-size:13px; padding:24px 40px; max-width:820px; }
+  @media (max-width:880px){ .layout{ grid-template-columns:1fr; } nav.side{ display:none; } main{ padding:24px 18px 90px; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">Key<span>PDF</span></span>
+  <span class="tag">API docs · v1</span>
+  <span class="grow"></span>
+  <a class="top" href="./pricing.html">Pricing</a>
+  <a class="top" href="./dashboard.html" style="margin-left:16px">Dashboard</a>
+  <a class="top" href="./builder.html" style="margin-left:16px">Visual builder</a>
+</header>
+
+<div class="layout">
+  <nav class="side" id="toc">
+    <h4>Start</h4>
+    <a href="#overview">Overview</a>
+    <a href="#key">Your API key</a>
+    <a href="#install">Install &amp; quick start</a>
+    <a href="#csp">Host-page CSP</a>
+    <h4>Configure</h4>
+    <a href="#config">Configuration (JSON)</a>
+    <a href="#load">Loading documents</a>
+    <a href="#save">Saving &amp; where the PDF goes</a>
+    <h4>Control</h4>
+    <a href="#methods">Methods</a>
+    <a href="#operations">PDF operations</a>
+    <a href="#events">Events</a>
+    <a href="#widgets">UI widgets</a>
+    <h4>Reference</h4>
+    <a href="#metering">Usage metering</a>
+    <a href="#security">Security</a>
+    <a href="#troubleshooting">Troubleshooting</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+
+  <main>
+    <h1>KeyPDF API</h1>
+    <p class="lede">Embed the KeyPDF editor in any web application, drive it from your own code, and control what happens to the edited PDF — all with a single API key. This reference is everything you need to integrate; no framework, build step, or server required.</p>
+
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>KeyPDF is a client-side PDF editor. You mount it with one custom element, <code>&lt;keypdf-editor&gt;</code>, and interact with it through:</p>
+      <ul>
+        <li><b>Configuration</b> — one JSON object controls appearance, which tools show, and where saved files go.</li>
+        <li><b>Methods</b> — <code>load()</code>, <code>save()</code>, page operations (remove / merge / encrypt …), all returning Promises.</li>
+        <li><b>Events</b> — <code>keypdf-saved</code>, <code>keypdf-delivered</code>, <code>keypdf-state</code>, and more.</li>
+      </ul>
+      <p>Everything runs in the browser. Files are never uploaded to KeyPDF — your application decides where the edited PDF is sent (see <a href="#save">Saving</a>).</p>
+    </section>
+
+    <section id="key">
+      <h2>Your publishable key</h2>
+      <p>Create a key in the <a href="./dashboard.html">dashboard</a>. It looks like <code>kp_pub_xxxxxxxxxxxxxxxxxxxxxxxx</code> — <code>pub</code> as in <b>publishable</b>: it is designed to sit in your page source, like a Stripe <code>pk_live_</code> key or a Google Maps browser key. The key:</p>
+      <ul>
+        <li>Identifies your account so saves are counted against it.</li>
+        <li>Ships in the browser — it is a <b>public identifier, not a secret</b>. Committing it to a repo or serving it in HTML is normal and expected. The security boundary is the <b>Allowed domains</b> list on the key, not secrecy — set it for every production key.</li>
+        <li><b>Is enforced:</b> on production domains the editor validates the key before rendering. An unknown key or a domain outside the key's allowed list shows a blocked overlay instead of the editor. A <b>deactivated (lapsed) key degrades instead of breaking</b>: the editor keeps working under a diagonal "license inactive" watermark, so your site never looks broken to your users while you renew. Every state fires a <code>keypdf-error</code> event with a stable <code>code</code> (<code>KeyPDFInvalidKeyError</code>, <code>KeyPDFDomainNotAllowedError</code>, <code>KeyPDFInactiveKeyError</code>) and logs the same code to the console.</li>
+      </ul>
+      <p><b>Development is always free:</b> <code>localhost</code>, <code>127.*</code>, and <code>file:</code> pages run without any key. If KeyPDF's license service is unreachable, validation <b>fails open</b> — an outage on our side never blanks your page.</p>
+      <p>Pass the key via the <code>api-key</code> attribute or the <code>apiKey</code> field of the config.</p>
+      <h3>License error codes</h3>
+      <p>Every validation state has a stable code — in the console and on the <code>keypdf-error</code> event's <code>detail.code</code>:</p>
+      <table>
+        <tr><th>Code</th><th>Meaning</th><th>Behaviour</th></tr>
+        <tr><td><code>KeyPDFMissingKeyError</code></td><td>No key on a production domain.</td><td>Blocked overlay.</td></tr>
+        <tr><td><code>KeyPDFInvalidKeyError</code></td><td>Key not recognized.</td><td>Blocked overlay.</td></tr>
+        <tr><td><code>KeyPDFDomainNotAllowedError</code></td><td>This host is not on the key's allowed-domains list.</td><td>Blocked overlay.</td></tr>
+        <tr><td><code>KeyPDFInactiveKeyError</code></td><td>Key deactivated / license lapsed.</td><td>Editor keeps working, watermarked "license inactive".</td></tr>
+      </table>
+      <h3>Plans &amp; feature entitlements</h3>
+      <p>Each key carries a <code>plan</code> that determines which editor features it enables (<code>edit</code>, <code>annotate</code>, <code>redact</code>, <code>forms</code>, <code>pages</code>, <code>protect</code>). If your page requests a feature the key's plan doesn't include, the editor loads with the reduced set, logs <code>KeyPDFPlanRestriction</code> to the console, and fires a <code>keypdf-restricted</code> event — it never blocks. Plans are set on our side only (upgrading in the dashboard); they cannot be changed from the browser. All current plans include every feature.</p>
+      <p class="mut">Keys created before July 2026 start with <code>kp_live_</code> — they are the same kind of key and keep working unchanged.</p>
+    </section>
+
+    <section id="install">
+      <h2>Install &amp; quick start</h2>
+      <div class="warn"><b>Before you start — two requirements that bite:</b>
+        <ul style="margin:6px 0 0">
+          <li>The page that embeds KeyPDF must be served over <b>HTTPS</b> (or <code>http://localhost</code> / <code>127.0.0.1</code> during development). The editor iframe refuses to render inside any other plain-<code>http</code> parent — there is no workaround; production integrations require an HTTPS page.</li>
+          <li>If your app sends a <b>Content-Security-Policy</b> (Nextcloud, Rails, Django, most frameworks do), you must allow three things — see <a href="#csp">Host-page CSP</a>. Without them the editor silently fails to load or count saves.</li>
+        </ul>
+      </div>
+      <h3>Option 1 — CDN (no install)</h3>
+<pre><code>&lt;script type="module" src="https://keypdf.net/embed/keypdf-embed.js"&gt;&lt;/script&gt;
+
+&lt;keypdf-editor
+    api-key="kp_pub_xxxxxxxxxxxxxxxxxxxxxxxx"
+    style="width:100%;height:800px"&gt;
+&lt;/keypdf-editor&gt;</code></pre>
+      <p>The editor boots inside an isolated sandbox. Wait for it before calling methods:</p>
+<pre><code>const kp = document.querySelector('keypdf-editor');
+await kp.ready();
+console.log('page count:', await kp.getPageCount());</code></pre>
+
+      <h3>Option 2 — npm (<code>@keypdf/sdk</code>)</h3>
+      <div class="note"><b>Availability:</b> if <code>npm i @keypdf/sdk</code> returns 404, the package hasn't been published to the registry yet — use the CDN loader (Option 1) for now. The element, config, methods, and events are <em>identical</em>; only the import style differs.</div>
+<pre><code>npm i @keypdf/sdk</code></pre>
+<pre><code>import { KeyPDF } from '@keypdf/sdk';
+
+const editor = await KeyPDF.load('#container', {
+  apiKey: 'kp_pub_…',
+  document: '/files/contract.pdf',     // optional initial document
+  features: ['edit', 'annotate'],
+  permissions: { open: false }
+});
+const blob = await editor.save();</code></pre>
+      <p>TypeScript definitions are included (<code>KeyPDFConfig</code>, <code>KeyPDFEditorElement</code>, event details).</p>
+
+      <h3>Option 3 — React</h3>
+<pre><code>import { KeyPDFEditor } from '@keypdf/sdk/react';
+
+&lt;KeyPDFEditor
+  apiKey="kp_pub_…"
+  config={{ features: ['edit', 'annotate'] }}
+  onSaved={({ blob }) =&gt; upload(blob)}
+  onStateChange={(state) =&gt; setPage(state.page)}
+  ref={editorRef}                    // ref.current = the element: save(), load(), …
+  style={{ height: '80vh' }}
+/&gt;</code></pre>
+      <p>Vue/Angular/Svelte: use the <code>&lt;keypdf-editor&gt;</code> web component directly — it's a standard custom element.</p>
+
+      <h3>Versioning</h3>
+      <p><code>https://keypdf.net/embed/keypdf-embed.js</code> is the loader URL that always works — it tracks the latest release with backwards-compatible changes only. A pinned path, <code>/embed/v1/keypdf-embed.js</code>, is rolling out; <b>if it returns 404, it hasn't been deployed yet — use the unversioned path</b> and switch to <code>v1</code> once it's live for stronger pinning.</p>
+    </section>
+
+    <section id="csp">
+      <h2>Host-page CSP</h2>
+      <p>These fetches happen <b>in your page</b>, not inside the editor iframe, so <em>your</em> Content-Security-Policy must allow them:</p>
+      <table>
+        <tr><th>Directive</th><th>Allow</th><th>Why</th></tr>
+        <tr><td><code>frame-src</code></td><td><code>https://keypdf.net</code></td><td>The editor iframe.</td></tr>
+        <tr><td><code>script-src</code></td><td><code>https://keypdf.net</code></td><td>The loader module (and widgets, if used).</td></tr>
+        <tr><td><code>connect-src</code></td><td><code>https://firestore.googleapis.com</code></td><td>API-key license check + save counting — the loader performs these from your page.</td></tr>
+      </table>
+      <p>That's all. WebAssembly, workers, and <code>blob:</code> URLs run <em>inside</em> the iframe under keypdf.net's own CSP — your page does not need to allow them. If you configured a save <a href="#save">webhook</a>, also allow that endpoint's origin in <code>connect-src</code>.</p>
+<pre><code>Content-Security-Policy:
+  frame-src https://keypdf.net;
+  script-src 'self' https://keypdf.net;
+  connect-src 'self' https://firestore.googleapis.com https://api.yourapp.com;</code></pre>
+    </section>
+
+    <section id="config">
+      <h2>Configuration (JSON)</h2>
+      <p>Drive everything with one JSON object via the <code>config</code> attribute — inline JSON <em>or</em> a URL to a <code>.json</code> file:</p>
+<pre><code>&lt;keypdf-editor config='{"theme":{"primaryColor":"#e0245e"},"features":["edit","annotate"]}'&gt;&lt;/keypdf-editor&gt;
+
+&lt;!-- or host the config yourself --&gt;
+&lt;keypdf-editor config="https://yourapp.com/keypdf-config.json"&gt;&lt;/keypdf-editor&gt;</code></pre>
+      <table>
+        <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+        <tr><td><code>apiKey</code></td><td>string</td><td>Your KeyPDF key.</td></tr>
+        <tr><td><code>theme.primaryColor</code></td><td>hex</td><td>Accent color for buttons and highlights.</td></tr>
+        <tr><td><code>theme.iconColor</code></td><td>hex</td><td>Icon color on the toolbars.</td></tr>
+        <tr><td><code>theme.cornerRadius</code></td><td>number</td><td>Corner radius (px) for controls.</td></tr>
+        <tr><td><code>features</code></td><td>string[]</td><td>Tool categories to show: <code>edit</code>, <code>annotate</code>, <code>redact</code>, <code>forms</code>, <code>pages</code>, <code>protect</code>. Omit for all; <code>[]</code> for a pure viewer.</td></tr>
+        <tr><td><code>layout.tools</code></td><td>bool</td><td><code>false</code> hides the built-in tool sidebar.</td></tr>
+        <tr><td><code>layout.thumbnails</code></td><td>bool</td><td><code>false</code> hides the thumbnail rail.</td></tr>
+        <tr><td><code>branding</code></td><td>bool</td><td><code>false</code> hides the KeyPDF wordmark.</td></tr>
+        <tr><td><code>brandName</code></td><td>string</td><td>White-label: replace the KeyPDF wordmark with your product name.</td></tr>
+        <tr><td><code>download</code></td><td>bool</td><td><code>false</code> = Save hands your page a Blob instead of downloading.</td></tr>
+        <tr><td><code>permissions</code></td><td>object</td><td>Capability locks — see below.</td></tr>
+        <tr><td><code>output</code></td><td>object</td><td>Where the edited PDF goes on save — see <a href="#save">Saving</a>.</td></tr>
+      </table>
+
+      <h3>Capability locks (<code>permissions</code>)</h3>
+      <p>When your application controls the document, you can lock away user-facing file capabilities. The UI is hidden and the behaviors (drag-drop opening, <code>Ctrl+O/P/S</code>) are disabled — your code keeps full API access.</p>
+<pre><code>{
+  "permissions": {
+    "open": false,                      // users can't open/replace the file — your site decides what's loaded
+    "save": false,                      // view/annotate only: no saving UI at all
+    "saveAs": false,                    // no Save As / export dialog
+    "print": false,                     // no printing
+    "exportFormats": ["pdf", "txt"]     // restrict Save As formats: pdf | txt | md | image
+  }
+}</code></pre>
+      <table>
+        <tr><th>Field</th><th>Effect when <code>false</code></th></tr>
+        <tr><td><code>open</code></td><td>Open menu items, drag-drop opening, and <code>Ctrl+O</code> are disabled. Load documents via <code>load()</code> instead.</td></tr>
+        <tr><td><code>save</code></td><td>All saving UI removed (Save, Save As, <code>Ctrl+S</code>) — a pure viewer/annotator.</td></tr>
+        <tr><td><code>saveAs</code></td><td>The Save As / export dialog is removed; plain Save still works.</td></tr>
+        <tr><td><code>print</code></td><td>Print menu and <code>Ctrl+P</code> disabled.</td></tr>
+        <tr><td><code>exportFormats</code></td><td>Array — the Save As dialog only offers the listed formats.</td></tr>
+        <tr><td><code>importFormats</code></td><td>Array — users may only <em>open</em> these kinds: <code>pdf, docx, epub, image, md, txt, html, canvas</code>. Applies to the picker and drag-drop; your programmatic <code>load()</code> is unaffected.</td></tr>
+      </table>
+      <div class="note">Locks affect the editor's built-in UI only. Your own code (and widgets like <code>&lt;keypdf-open&gt;</code>) still have full method access — that's the point: the host decides.</div>
+      <p>Change appearance at runtime without reloading:</p>
+<pre><code>kp.applyConfig({ theme:{ primaryColor:'#16a34a' }, features:['edit'] });</code></pre>
+    </section>
+
+    <section id="load">
+      <h2>Loading documents</h2>
+      <p><code>load()</code> accepts a URL, a <code>File</code>/<code>Blob</code>, an <code>ArrayBuffer</code>, or a <code>Uint8Array</code>. Non-PDF inputs (<code>.docx</code>, <code>.md</code>, <code>.epub</code>, <code>.txt</code>, <code>.html</code> …) are converted to PDF automatically.</p>
+<pre><code>// from a URL your app controls (must be CORS-readable)
+await kp.load('https://yourapp.com/files/report.pdf', 'report.pdf');
+
+// from a File the user picked, or bytes you already hold
+await kp.load(fileInput.files[0]);
+await kp.load(uint8Array, 'document.pdf');</code></pre>
+    </section>
+
+    <section id="save">
+      <h2>Saving &amp; where the PDF goes</h2>
+      <p>This is the core of any storage integration. When a document is saved (either the in-editor Save button or the <code>save()</code> method), you choose one of three destinations with <code>output.mode</code>:</p>
+      <table>
+        <tr><th>Mode</th><th>Behaviour</th></tr>
+        <tr><td><code>download</code></td><td>Default. The browser downloads the edited PDF.</td></tr>
+        <tr><td><code>blob</code></td><td>No download. Your page receives the PDF as a Blob — you upload/store it however you like.</td></tr>
+        <tr><td><code>webhook</code></td><td>KeyPDF sends the PDF to a URL you specify on every save. Zero client code.</td></tr>
+      </table>
+
+      <h3>Option A — get the Blob and upload it yourself</h3>
+      <p>Set <code>download:false</code> (or call <code>save()</code>), then push the bytes to your storage API:</p>
+<pre><code>const blob = await kp.save();          // Blob (application/pdf), no download
+await fetch('https://yourapp.com/upload', {
+  method: 'PUT',
+  headers: { 'Content-Type': 'application/pdf', 'Authorization': token },
+  body: blob
+});</code></pre>
+      <p><b>Prefer the event for storage integrations.</b> <b>Every</b> save fires a <code>keypdf-saved</code> event whose <code>detail.blob</code> is the PDF — whether the user clicks the in-editor <b>Save</b> button <em>or</em> your code calls <code>save()</code>. Listen once and you cover both:</p>
+<pre><code>kp.addEventListener('keypdf-saved', async (e) =&gt; {
+  await fetch('https://yourapp.com/upload', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/pdf', 'Authorization': token },
+    body: e.detail.blob                 // the edited PDF
+  });
+});</code></pre>
+      <p><code>save()</code> also resolves with the same Blob if you'd rather drive it imperatively; the event still fires, so don't upload in both places.</p>
+
+      <h3>Option B — webhook delivery (no client code)</h3>
+      <p>Give KeyPDF a destination and it delivers the PDF on every save:</p>
+<pre><code>{
+  "output": {
+    "mode": "webhook",
+    "url": "https://yourapp.com/pdf/123",
+    "method": "PUT",              // or POST
+    "as": "binary",               // "binary" | "multipart" | "base64-json"
+    "field": "file",              // field name when as = "multipart"
+    "filename": "contract.pdf",
+    "headers": { "Authorization": "Bearer …" }
+  }
+}</code></pre>
+      <table>
+        <tr><th>Field</th><th>Description</th></tr>
+        <tr><td><code>url</code></td><td>Your endpoint, or a short-lived presigned upload URL.</td></tr>
+        <tr><td><code>method</code></td><td><code>POST</code> (default) or <code>PUT</code> (e.g. to overwrite a file in place).</td></tr>
+        <tr><td><code>as</code></td><td><code>binary</code> = raw PDF as the request body; <code>multipart</code> = <code>multipart/form-data</code> with <code>field</code>; <code>base64-json</code> = <code>{ filename, contentType, data }</code>.</td></tr>
+        <tr><td><code>headers</code></td><td>Extra headers sent to your endpoint (e.g. auth).</td></tr>
+      </table>
+      <p>Whatever JSON your endpoint returns is surfaced on the <code>keypdf-delivered</code> event, so you can, for example, return a link:</p>
+<pre><code>// your endpoint responds:  { "url": "https://yourapp.com/share/abc" }
+kp.addEventListener('keypdf-delivered', (e) => {
+  if (e.detail.ok) showShareLink(e.detail.response.url);
+});</code></pre>
+      <div class="note">Use <code>PUT</code> to overwrite an existing file, <code>POST</code> to create a new one — the semantics are entirely your endpoint's. A webhook automatically suppresses the browser download.</div>
+      <div class="warn">Do not put long-lived credentials in <code>headers</code> — the config ships to the browser. Point <code>url</code> at your own authenticated endpoint, or issue a short-lived presigned URL server-side.</div>
+    </section>
+
+    <section id="methods">
+      <h2>Methods</h2>
+      <p>Call on the <code>&lt;keypdf-editor&gt;</code> element. All return Promises and wait for readiness.</p>
+      <table>
+        <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+        <tr><td><code>ready()</code></td><td>—</td><td>Resolves once the editor accepts commands.</td></tr>
+        <tr><td><code>load(input, name?)</code></td><td>—</td><td>Load a PDF or convertible file (URL / File / Blob / bytes).</td></tr>
+        <tr><td><code>save({name?})</code></td><td>Blob</td><td>Export the edited PDF. Metered and delivered to <code>output</code>.</td></tr>
+        <tr><td><code>applyConfig(cfg)</code></td><td>—</td><td>Live theme / layout / feature update (no reload).</td></tr>
+        <tr><td><code>setTool(name)</code></td><td>—</td><td>Switch tool: <code>edit</code>, <code>annotate</code>, <code>redact</code>, <code>forms</code>, <code>pages</code>, <code>protect</code>.</td></tr>
+        <tr><td><code>goToPage(n)</code></td><td>—</td><td>Navigate to a page.</td></tr>
+        <tr><td><code>getPageCount()</code></td><td>number</td><td>Total pages.</td></tr>
+        <tr><td><code>getCurrentPage()</code></td><td>number</td><td>Current page (from cached state).</td></tr>
+        <tr><td><code>getState()</code></td><td>object</td><td>Fresh state snapshot (see below).</td></tr>
+        <tr><td><code>undo()</code> / <code>redo()</code></td><td>—</td><td>History.</td></tr>
+        <tr><td><code>exportText(opts?)</code></td><td>string</td><td>Extract the document text.</td></tr>
+        <tr><td><code>renderPage(page,{scale,mime})</code></td><td>object</td><td><code>{ dataUrl, width, height }</code> — render a page to an image.</td></tr>
+        <tr><td><code>.state</code></td><td>object</td><td>Live-cached <code>{ ready, hasDoc, page, pageCount, editMode, tool, dirty, canUndo, canRedo }</code>.</td></tr>
+      </table>
+    </section>
+
+    <section id="operations">
+      <h2>PDF operations</h2>
+      <p>Headless document operations. Page-editing ops update the on-screen document and also resolve with the new <code>bytes</code>.</p>
+      <table>
+        <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+        <tr><td><code>removePages(spec)</code></td><td>{pageCount, bytes}</td><td>Delete pages. <code>spec</code> = <code>"1-3,5,8-"</code> or <code>[1,2,5]</code>.</td></tr>
+        <tr><td><code>extractPages(spec)</code></td><td>{pageCount, bytes}</td><td>Keep only these pages.</td></tr>
+        <tr><td><code>reorderPages(order)</code></td><td>{pageCount, bytes}</td><td>Reorder, 1-based, e.g. <code>[3,1,2]</code>.</td></tr>
+        <tr><td><code>merge(input,{before?})</code></td><td>{pageCount, bytes}</td><td>Append (or prepend) another PDF (File / Blob / bytes).</td></tr>
+        <tr><td><code>encrypt(userPw, ownerPw?)</code></td><td>Blob</td><td>Password-protect; returns bytes (on-screen copy stays open).</td></tr>
+        <tr><td><code>decrypt(password)</code></td><td>{pageCount, bytes}</td><td>Decrypt the current document.</td></tr>
+      </table>
+<pre><code>await kp.load('/contracts/nda.pdf');
+await kp.removePages('2-3');                 // drop pages 2 and 3
+await kp.merge(coverPageFile, { before:true });
+const locked = await kp.encrypt('s3cret');   // Blob</code></pre>
+    </section>
+
+    <section id="events">
+      <h2>Events</h2>
+      <p>Listen on the <code>&lt;keypdf-editor&gt;</code> element.</p>
+      <table>
+        <tr><th>Event</th><th>detail</th><th>Fires when</th></tr>
+        <tr><td><code>keypdf-ready</code></td><td>—</td><td>Editor booted; methods callable.</td></tr>
+        <tr><td><code>keypdf-loaded</code></td><td>—</td><td>A document finished loading.</td></tr>
+        <tr><td><code>keypdf-state</code></td><td>full state</td><td>Page / tool / edit-mode / dirty / undo-redo changed.</td></tr>
+        <tr><td><code>keypdf-page</code></td><td>{page,pageCount}</td><td>Page or page count changed.</td></tr>
+        <tr><td><code>keypdf-saved</code></td><td>{name,size,ts,blob,url}</td><td>A save completed (<code>blob</code> is the PDF).</td></tr>
+        <tr><td><code>keypdf-delivering</code></td><td>{url,filename}</td><td>A webhook delivery started.</td></tr>
+        <tr><td><code>keypdf-delivered</code></td><td>{ok,status,response,url}</td><td>A webhook delivery finished (<code>response</code> = your endpoint's reply).</td></tr>
+        <tr><td><code>keypdf-error</code></td><td>{reason,code,message,degraded?}</td><td>License validation failed — <code>code</code> is one of the <a href="#key">stable error codes</a>; <code>degraded:true</code> means the editor still works but is watermarked.</td></tr>
+        <tr><td><code>keypdf-restricted</code></td><td>{code,allowed,requested}</td><td>The key's plan enables fewer features than the page requested — the editor loaded with <code>allowed</code>.</td></tr>
+      </table>
+    </section>
+
+    <section id="widgets">
+      <h2>UI widgets <span class="pill">optional</span></h2>
+      <p>Prefer to build your own toolbar? Hide the built-in chrome and compose drop-in widgets that wire to an editor by <code>for="&lt;id&gt;"</code>. Load <code>keypdf-widgets.js</code> alongside the loader.</p>
+<pre><code>&lt;script type="module" src="https://keypdf.net/embed/keypdf-embed.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="https://keypdf.net/embed/keypdf-widgets.js"&gt;&lt;/script&gt;
+
+&lt;div&gt;
+  &lt;keypdf-open for="ed"&gt;Open&lt;/keypdf-open&gt;
+  &lt;keypdf-toolbar for="ed" tools="edit,annotate,redact"&gt;&lt;/keypdf-toolbar&gt;
+  &lt;keypdf-undo for="ed"&gt;&lt;/keypdf-undo&gt;
+  &lt;keypdf-redo for="ed"&gt;&lt;/keypdf-redo&gt;
+  &lt;keypdf-save for="ed"&gt;Save&lt;/keypdf-save&gt;
+&lt;/div&gt;
+&lt;keypdf-editor id="ed" no-tools no-thumbnails hide-branding style="width:100%;height:80vh"&gt;&lt;/keypdf-editor&gt;
+&lt;keypdf-pagination for="ed"&gt;&lt;/keypdf-pagination&gt;</code></pre>
+      <p>Widgets: <code>&lt;keypdf-open&gt;</code>, <code>&lt;keypdf-save&gt;</code>, <code>&lt;keypdf-toolbar&gt;</code>, <code>&lt;keypdf-pagination&gt;</code>, <code>&lt;keypdf-undo&gt;</code>, <code>&lt;keypdf-redo&gt;</code>. Theme with CSS variables: <code>--kp-accent</code>, <code>--kp-fg</code>, <code>--kp-bg</code>, <code>--kp-border</code>, <code>--kp-radius</code>, <code>--kp-hover</code>. Or design the whole layout visually in the <a href="./builder.html">builder</a>.</p>
+    </section>
+
+    <section id="metering">
+      <h2>Usage metering</h2>
+      <p>Every save — from the in-editor button or the <code>save()</code> method — increments a per-key counter visible in your dashboard. Client-side counting is convenient but spoofable; for billing-grade accuracy, set <code>window.KEYPDF_METER_URL</code> to a server endpoint that validates and records the event.</p>
+    </section>
+
+    <section id="security">
+      <h2>Security</h2>
+      <ul>
+        <li>The API key is a <b>public identifier</b>, not a secret. Lock it to your domains in the dashboard.</li>
+        <li>Files are processed entirely in the browser — nothing is uploaded to KeyPDF. Your <code>output</code> destination is the only place bytes are sent, and you own it.</li>
+        <li>Never place long-lived storage credentials in a client-side config. Deliver to your own authenticated endpoint, or mint short-lived presigned URLs server-side.</li>
+        <li>The editor is sandboxed in an iframe; your page communicates with it only through the documented methods and events.</li>
+      </ul>
+    </section>
+
+    <section id="troubleshooting">
+      <h2>Troubleshooting</h2>
+      <table>
+        <tr><th>Symptom</th><th>Cause → fix</th></tr>
+        <tr><td>The editor iframe is blank, or the browser says the page "can't be opened" / refuses to display it.</td>
+            <td>Your page is plain <code>http</code> on a non-localhost host — the editor only allows HTTPS (and localhost) parents. Serve your page over HTTPS; there is no plain-http option in production.</td></tr>
+        <tr><td>Nothing renders and the console shows CSP violations.</td>
+            <td>Your app's Content-Security-Policy is missing the three allowances in <a href="#csp">Host-page CSP</a> (<code>frame-src</code>/<code>script-src</code> keypdf.net, <code>connect-src</code> firestore).</td></tr>
+        <tr><td>A "KeyPDF embed blocked" overlay appears instead of the editor.</td>
+            <td>The API key is unknown/deactivated, or this domain isn't in the key's <b>Allowed domains</b> — check the <a href="./dashboard.html">dashboard</a>. localhost never blocks; works-locally-but-blocked-in-prod almost always means the domains list.</td></tr>
+        <tr><td><code>npm i @keypdf/sdk</code> → 404.</td>
+            <td>Not yet published to npm — use the CDN loader (identical API) until it is.</td></tr>
+        <tr><td><code>/embed/v1/…</code> → 404.</td>
+            <td>The versioned path isn't deployed yet — use <code>https://keypdf.net/embed/keypdf-embed.js</code> (see Versioning).</td></tr>
+        <tr><td>Saves happen but the dashboard counter doesn't move.</td>
+            <td>The counter refetches on tab focus — switch back to the dashboard or press <b>↻ Refresh</b>. Blocked or key-less embeds don't meter. Ad-blockers that filter <code>firestore.googleapis.com</code> also stop counting.</td></tr>
+        <tr><td><code>load(url)</code> rejects or the document never appears.</td>
+            <td>The file URL must be CORS-readable from your page's origin. Fetch the bytes yourself (e.g. via your backend session) and pass the Blob/ArrayBuffer to <code>load()</code> instead.</td></tr>
+        <tr><td>Methods hang forever.</td>
+            <td>Always <code>await el.ready()</code> semantics are built into every method, so a hang means the editor never became ready — check the two rows above (framing/CSP). <code>ready()</code> <em>rejects</em> when the embed is blocked, so wrap it in try/catch to surface license errors.</td></tr>
+      </table>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ</h2>
+      <h3>Can it edit existing text, not just annotate?</h3>
+      <p>Yes — the <code>edit</code> tool edits the existing text in the PDF with the original fonts and layout.</p>
+      <h3>Which formats can it open?</h3>
+      <p>PDF, plus DOCX, EPUB, Markdown, and common text/HTML formats, which are converted to PDF on load.</p>
+      <h3>Does it work offline / on-prem?</h3>
+      <p>The editor runs entirely client-side — documents never leave the user's browser — but the editor itself is served exclusively from keypdf.net. Self-hosting the KeyPDF assets is not offered or licensed; embed via the CDN loader.</p>
+      <h3>How do I get the edited file back into my storage?</h3>
+      <p>Either call <code>save()</code> and upload the returned Blob with your own request, or set an <code>output.webhook</code> and KeyPDF delivers it to your endpoint on every save. See <a href="#save">Saving</a>.</p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  KeyPDF API · v1 · Need a key? Open the <a href="./dashboard.html">dashboard</a>. Design an editor in the <a href="./builder.html">visual builder</a>.
+</footer>
+
+<script>
+  // Scrollspy for the sidebar.
+  const links = [...document.querySelectorAll('nav.side a')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        links.forEach(l => l.classList.remove('on'));
+        const a = map.get(en.target.id); if (a) a.classList.add('on');
+      }
+    });
+  }, { rootMargin: '-64px 0px -70% 0px', threshold: 0 });
+  document.querySelectorAll('section[id]').forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

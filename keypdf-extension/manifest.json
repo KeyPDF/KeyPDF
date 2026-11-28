@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "KeyPDF",
+  "version": "0.1.0",
+  "description": "Catch PDFs you open in the browser and edit them in KeyPDF - free, no upload, files stay on your device.",
+  "permissions": [
+    "tabs",
+    "scripting",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png",
+      "48": "icon-48.png",
+      "128": "icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icon-16.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "host_permissions": [
+    "<all_urls>"
+  ]
+}

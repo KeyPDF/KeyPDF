@@ -1,0 +1,93 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<<  /Length 41 >>
+stream
+600 0 0 0 700 700 d1
+100 100 400 400 re f
+endstream
+endobj
+2 0 obj
+<<  /Length 52 >>
+stream
+600 0 0 0 700 700 d1
+100 100 m 600 100 l 350 600 l f
+endstream
+endobj
+3 0 obj
+<<  /Length 46 >>
+stream
+600 0 0 0 700 700 d1
+80 80 m 600 600 l 40 0 d0
+endstream
+endobj
+4 0 obj
+<< /Type /Encoding /Differences [ 65 /g_box 66 /g_tri 67 /g_diag ] >>
+endobj
+5 0 obj
+<< /g_box 1 0 R /g_tri 2 0 R /g_diag 3 0 R >>
+endobj
+6 0 obj
+<<  /Length 237 >>
+stream
+/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CMapName /Adobe-Identity-UCS def
+/CMapType 2 def
+1 begincodespacerange
+<00> <FF>
+endcodespacerange
+3 beginbfchar
+<41> <0041>
+<42> <0042>
+<43> <0043>
+endbfchar
+endcmap
+end
+end
+
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type3 /FontBBox [0 0 750 750] /FontMatrix [0.001 0 0 0.001 0 0] /FirstChar 65 /LastChar 67 /Widths [600 600 600] /Encoding 4 0 R /CharProcs 5 0 R /ToUnicode 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Pages /Kids [10 0 R] /Count 1 >>
+endobj
+9 0 obj
+<<  /Length 43 >>
+stream
+BT
+/F1 36 Tf
+1 0 0 1 72 720 Tm
+(ABC) Tj
+ET
+
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 8 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 7 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Type /Catalog /Pages 8 0 R >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000107 00000 n 
+0000000210 00000 n 
+0000000307 00000 n 
+0000000392 00000 n 
+0000000453 00000 n 
+0000000742 00000 n 
+0000000948 00000 n 
+0000001006 00000 n 
+0000001100 00000 n 
+0000001227 00000 n 
+trailer
+<< /Size 12 /Root 11 0 R >>
+startxref
+1277
+%%EOF

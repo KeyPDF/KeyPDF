@@ -1,0 +1,61 @@
+#keypdf-app {
+    position: absolute;
+    inset: 50px 0 0 0;           /* below the Nextcloud header */
+    display: flex;
+    flex-direction: column;
+    background: var(--color-main-background, #fff);
+}
+
+#keypdf-app .kp-topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--color-border, #ddd);
+    font-size: 14px;
+}
+
+#keypdf-app .kp-back {
+    color: var(--color-primary-element, #0082c9);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+#keypdf-app .kp-file {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#keypdf-app .kp-save-btn {
+    margin-left: auto;
+    padding: 6px 16px;
+    border: none;
+    border-radius: var(--border-radius-element, 6px);
+    background: var(--color-primary-element, #0082c9);
+    color: var(--color-primary-element-text, #fff);
+    font-weight: 600;
+    cursor: pointer;
+}
+#keypdf-app .kp-save-btn:disabled { opacity: .5; cursor: default; }
+#keypdf-app .kp-save-btn:hover:not(:disabled) {
+    background: var(--color-primary-element-hover, #0069a6);
+}
+
+#keypdf-app .kp-status {
+    color: var(--color-text-maxcontrast, #767676);
+    min-width: 12ch;
+}
+
+#keypdf-app .kp-status.kp-ok    { color: var(--color-success, #2d7d46); }
+#keypdf-app .kp-status.kp-error { color: var(--color-error, #c93030); }
+
+#keypdf-app keypdf-editor {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    display: block;
+    border: 0;
+}

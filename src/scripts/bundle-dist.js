@@ -1,0 +1,258 @@
+#!/usr/bin/env node
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { minify } = require('terser');
+
+const rootDir = path.resolve(__dirname, '..');
+const distDir = path.join(rootDir, 'dist');
+const sourceHtmlPath = path.join(rootDir, 'index.html');
+const sourceFflatePath = path.join(rootDir, 'fflate.js');
+const sourceBaseFontsDir = path.join(rootDir, 'basettffonts');
+const outDir = path.join(rootDir, 'src');
+const outHtmlPath = path.join(outDir, 'index.html');
+const outBundlePath = path.join(outDir, 'keypdf.js');
+const outFflatePath = path.join(outDir, 'fflate.js');
+const outBaseFontsDir = path.join(outDir, 'basettffonts');
+const decoderModuleFiles = [
+  'dist/editor/images/decoder-modules.js',
+  'dist/editor/images/ccitt.js',
+  'dist/editor/images/openjpeg.js'
+];
+
+function readText(filePath) {
+  return fs.readFileSync(filePath, 'utf8');
+}
+
+function writeText(filePath, text) {
+  fs.writeFileSync(filePath, text, 'utf8');
+}
+
+function assertFile(filePath, label) {
+  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+    throw new Error(`${label} not found: ${path.relative(rootDir, filePath)}`);
+  }
+}
+
+function getScriptTags(html) {
+  const scripts = [];
+  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  let match;
+  while ((match = scriptRe.exec(html))) {
+    const attrs = match[1] || '';
+    const srcMatch = attrs.match(/\bsrc\s*=\s*(["'])(.*?)\1/i);
+    if (!srcMatch) continue;
+    const typeMatch = attrs.match(/\btype\s*=\s*(["'])(.*?)\1/i);
+    scripts.push({
+      fullTag: match[0],
+      src: srcMatch[2],
+      type: typeMatch ? typeMatch[2].toLowerCase() : '',
+      index: match.index
+    });
+  }
+  return scripts;
+}
+
+function normalizeRelativeScriptPath(src) {
+  if (/^(?:https?:)?\/\//i.test(src) || src.startsWith('data:')) return null;
+  const withoutQuery = src.split(/[?#]/, 1)[0];
+  return path.normalize(withoutQuery.replace(/^\.\//, ''));
+}
+
+function rewriteRuntimePaths(js) {
+  return js
+    .replace(/(['"`])\.\/dist\//g, '$1../dist/')
+    .replace(/(['"`])dist\/editor\//g, '$1../dist/editor/')
+    .replace(/(['"`])\.\/basettffonts\//g, '$1./basettffonts/')
+    .replace(/(['"`])basettffonts\//g, '$1./basettffonts/');
+}
+
+function stripConsoleCalls(js) {
+  let out = js
+    .replace(/\b(?:const|let|var)\s+(?:originalLog|originalError)\s*=\s*console\.(?:log|error)\s*;?\s*/g, '');
+
+  const assignmentRe = /\bconsole\.(?:log|debug|info|warn|error|trace|group|groupCollapsed|groupEnd|table|time|timeEnd|count|countReset|dir|dirxml|assert)\s*=\s*function\s*\([^)]*\)\s*\{/g;
+  let match;
+  while ((match = assignmentRe.exec(out))) {
+    const start = match.index;
+    let i = assignmentRe.lastIndex;
+    let depth = 1;
+    let quote = '';
+    let escaped = false;
+    for (; i < out.length; i++) {
+      const ch = out[i];
+      if (quote) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\') {
+          escaped = true;
+        } else if (ch === quote) {
+          quote = '';
+        }
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === '`') {
+        quote = ch;
+        continue;
+      }
+      if (ch === '{') depth++;
+      if (ch === '}') {
+        depth--;
+        if (depth === 0) {
+          i++;
+          while (/\s/.test(out[i] || '')) i++;
+          if (out[i] === ';') i++;
+          out = `${out.slice(0, start)}${out.slice(i)}`;
+          assignmentRe.lastIndex = start;
+          break;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function stripSidecarConsoleReferences(js) {
+  return js
+    .replace(/console\.log\.bind\(console\)/g, 'function(){}.bind()')
+    .replace(/console\.error\.bind\(console\)/g, 'function(){}.bind()')
+    .replace(/\(Module\.warn\s*\|\|\s*console\.warn\)\s*\([^;]*\);?/g, '')
+    .replace(/const\s+warn\s*=\s*typeof\s+console\s*!==\s*['"]undefined['"]\s*&&\s*console\.warn\s*\?\s*console\.warn\.bind\(console\)\s*:\s*\(\)\s*=>\s*\{\};/g, 'const warn = () => {};')
+    .replace(/const\s+info\s*=\s*\([^)]*\)\s*=>\s*console\.warn\([^;]*\);/g, 'const info = () => {};');
+}
+
+async function minifyAndObfuscate(js, options = {}) {
+  const result = await minify(js, {
+    compress: {
+      drop_console: true,
+      passes: 2
+    },
+    mangle: {
+      toplevel: false
+    },
+    module: !!options.module,
+    format: {
+      comments: false
+    },
+    sourceMap: false
+  });
+  if (!result || !result.code) {
+    throw new Error('Terser failed to generate keypdf.js');
+  }
+  const code = options.cleanConsoleRefs
+    ? result.code
+        .replace(/,?"undefined"!=typeof console&&console\.[A-Za-z_$][\w$]*/g, '')
+        .replace(/\bconsole\.[A-Za-z_$][\w$]*/g, 'void 0')
+    : result.code;
+  return `${code}\n`;
+}
+
+async function buildBundle(html) {
+  const scripts = getScriptTags(html);
+  const bundleParts = [
+    `/* keypdf.js - generated by scripts/bundle-dist.js. Do not edit directly. */`,
+    `/* Generated at ${new Date().toISOString()} */`
+  ];
+  const bundledFiles = [];
+
+  for (const script of scripts) {
+    const relPath = normalizeRelativeScriptPath(script.src);
+    if (!relPath || relPath === 'fflate.js') continue;
+    if (!relPath.startsWith('dist/')) continue;
+
+    const filePath = path.join(rootDir, relPath);
+    assertFile(filePath, 'Script dependency');
+
+    if (script.type === 'module') {
+      if (relPath === 'dist/editor/images/decoder-modules.js') continue;
+      throw new Error(`Cannot bundle unknown module script as classic JS: ${relPath}`);
+    }
+
+    bundleParts.push(`\n/* ===== ${relPath} ===== */`);
+    const source = stripConsoleCalls(rewriteRuntimePaths(readText(filePath)));
+    bundleParts.push(`${source}\n//# sourceURL=${relPath}\n;`);
+    bundledFiles.push(relPath);
+  }
+
+  if (bundledFiles.length === 0) {
+    throw new Error('No dist scripts found to bundle from index.html');
+  }
+
+  return {
+    js: await minifyAndObfuscate(`${bundleParts.join('\n')}\n`, { cleanConsoleRefs: true }),
+    bundledFiles
+  };
+}
+
+function buildHtml(html) {
+  const withoutScripts = html
+    .replace(/<script\b[^>]*\bsrc\s*=\s*(["'])(?:\.\/)?(?:dist\/[^"']+|fflate\.js)\1[^>]*>\s*<\/script>\s*/gi, '')
+    .replace(
+      /<\/body>/i,
+      `  <script src="./fflate.js"></script>\n  <script type="module" src="./decoder-modules.js"></script>\n  <script src="./keypdf.js"></script>\n</body>`
+    );
+
+  return withoutScripts
+    .replace(/<title>([\s\S]*?)<\/title>/i, '<title>KeyPDF</title>')
+    .replace(/href="(\.\/)?terms-of-service\.html"/g, 'href="../terms-of-service.html"')
+    .replace(/href="(\.\/)?LICENSE\.txt"/g, 'href="../LICENSE.txt"');
+}
+
+function copyDirectory(src, dest) {
+  fs.rmSync(dest, { recursive: true, force: true });
+  fs.mkdirSync(dest, { recursive: true });
+
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    if (entry.isDirectory()) {
+      copyDirectory(srcPath, destPath);
+    } else if (entry.isFile()) {
+      fs.copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
+async function copyDecoderModules() {
+  for (const relPath of decoderModuleFiles) {
+    const srcPath = path.join(rootDir, relPath);
+    const destPath = path.join(outDir, path.basename(relPath));
+    assertFile(srcPath, 'Decoder module dependency');
+    const source = stripSidecarConsoleReferences(readText(srcPath));
+    writeText(destPath, await minifyAndObfuscate(source, { module: true }));
+  }
+}
+
+async function main() {
+  assertFile(sourceHtmlPath, 'Source HTML');
+  assertFile(sourceFflatePath, 'fflate.js');
+  if (!fs.existsSync(sourceBaseFontsDir) || !fs.statSync(sourceBaseFontsDir).isDirectory()) {
+    throw new Error(`base fonts directory not found: ${path.relative(rootDir, sourceBaseFontsDir)}`);
+  }
+  if (!fs.existsSync(distDir) || !fs.statSync(distDir).isDirectory()) {
+    throw new Error(`dist directory not found: ${path.relative(rootDir, distDir)}`);
+  }
+
+  fs.mkdirSync(outDir, { recursive: true });
+
+  const html = readText(sourceHtmlPath);
+  const bundle = await buildBundle(html);
+
+  writeText(outBundlePath, bundle.js);
+  fs.copyFileSync(sourceFflatePath, outFflatePath);
+  await copyDecoderModules();
+  copyDirectory(sourceBaseFontsDir, outBaseFontsDir);
+  writeText(outHtmlPath, buildHtml(html));
+
+  console.log(`Bundled ${bundle.bundledFiles.length} dist scripts into ${path.relative(rootDir, outBundlePath)}`);
+  console.log(`Copied fflate.js to ${path.relative(rootDir, outFflatePath)}`);
+  console.log('Copied decoder modules to src/');
+  console.log(`Copied base fonts to ${path.relative(rootDir, outBaseFontsDir)}`);
+  console.log(`Wrote ${path.relative(rootDir, outHtmlPath)}`);
+}
+
+main().catch((err) => {
+  console.error(err && err.stack ? err.stack : err);
+  process.exitCode = 1;
+});

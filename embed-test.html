@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyPDF embed test</title>
+<style>
+  body { font-family: Inter, system-ui, sans-serif; margin: 0; background: #f2f4f7; color: #1f2937; }
+  header { padding: 16px 24px; background: #fff; border-bottom: 1px solid #e7eaef; }
+  h1 { font-size: 17px; margin: 0; } h1 span { color: #2f6fe4; }
+  .wrap { max-width: 1100px; margin: 22px auto; padding: 0 20px; }
+  keypdf-editor { display: block; width: 100%; height: 800px; border: 1px solid #d9dde3; border-radius: 12px; overflow: hidden; background: #fff; }
+  .log { margin-top: 12px; font: 13px ui-monospace, monospace; color: #3f4a5c; background: #fff; border: 1px solid #e7eaef; border-radius: 8px; padding: 10px 14px; }
+  .log b { color: #16a34a; }
+  .log .n { color: #8a94a6; }
+</style>
+</head>
+<body>
+<header><h1>Key<span>PDF</span> embed test — key <code>kp_pub_demo_test0001</code></h1></header>
+<div class="wrap">
+
+  <!-- Your embed snippet -->
+  <script type="module" src="https://keypdf.net/embed/keypdf-embed.js"></script>
+  <keypdf-editor api-key="kp_pub_demo_test0001" style="width:100%;height:800px"></keypdf-editor>
+
+  <div class="log" id="log"><span class="n">Open a PDF → edit → Save. Each save fires below and increments this key's counter in your dashboard.</span></div>
+</div>
+
+<script>
+  var log = document.getElementById('log');
+  var n = 0;
+  document.querySelector('keypdf-editor').addEventListener('keypdf-saved', function (e) {
+    n++;
+    log.innerHTML = '<b>save #' + n + '</b> → ' + JSON.stringify(e.detail);
+  });
+</script>
+</body>
+</html>

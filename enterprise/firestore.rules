@@ -1,0 +1,169 @@
+rules_version = '2';
+// KeyPDF Enterprise — Firestore rules.
+// Firebase console → Firestore Database → Rules → paste → Publish.
+//
+// Actors:
+//   1. The EMBED (anonymous browser on a customer site) — may only read
+//      keyMeta and bump the save counter up.
+//   2. The DASHBOARD USER (signed in) — manages keys they own personally or
+//      through a team they belong to.
+//   3. TEAMS — a team doc holds a members map {uid: 'owner'|'admin'|'member'}.
+//      owner/admin manage the team + its keys; member sees team apps + usage.
+//      Joining is by invite link: the token doc id is the secret; the claimant
+//      records the token on inviteClaims/{uid}, then adds themself to the
+//      team's members map — the update rule cross-checks the claimed invite.
+//   4. The BILLING WORKER (Admin SDK) — bypasses rules; sole writer of paid
+//      plan/features (see BILLING INVARIANT below).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function teamData(teamId) {
+      return get(/databases/$(database)/documents/teams/$(teamId)).data;
+    }
+    function teamRole(teamId) { return teamData(teamId).members[request.auth.uid]; }
+    function isTeamManager(teamId) { return teamRole(teamId) in ['owner', 'admin']; }
+    function isTeamMember(teamId) { return request.auth.uid in teamData(teamId).members; }
+    // Can this user administer the key (delete it, edit its meta)?
+    function canManageKeyData(d) {
+      return d.owner == request.auth.uid || ('team' in d && isTeamManager(d.team));
+    }
+    function canManageKey(key) {
+      return canManageKeyData(get(/databases/$(database)/documents/apiKeys/$(key)).data);
+    }
+    // The invite the current user has recorded on inviteClaims/{uid}.
+    function claimedInvite() {
+      return get(/databases/$(database)/documents/teamInvites/$(
+        get(/databases/$(database)/documents/inviteClaims/$(request.auth.uid)).data.token)).data;
+    }
+
+    // ── Teams ──
+    match /teams/{teamId} {
+      allow get, list: if signedIn() && request.auth.uid in resource.data.members;
+      // Creator becomes the sole owner.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'members', 'memberEmails', 'createdAt'])
+        && request.resource.data.members.keys().hasOnly([request.auth.uid])
+        && request.resource.data.members[request.auth.uid] == 'owner';
+      allow update: if signedIn() && (
+        // owner/admin manage name + membership (v1 note: admins you appoint
+        // are trusted with membership edits — appoint accordingly)
+        resource.data.members[request.auth.uid] in ['owner', 'admin']
+        // self-leave: the only membership change is removing yourself
+        || ( request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberEmails'])
+             && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
+             && !(request.auth.uid in request.resource.data.members) )
+        // invite claim: the only membership change is adding yourself, with
+        // exactly the team + role of the invite you claimed
+        || ( request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberEmails'])
+             && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
+             && request.auth.uid in request.resource.data.members
+             && claimedInvite().team == teamId
+             && request.resource.data.members[request.auth.uid] == claimedInvite().role )
+      );
+      allow delete: if signedIn() && resource.data.members[request.auth.uid] == 'owner';
+    }
+
+    // ── Team invites (doc id = unguessable token = the secret in the link) ──
+    match /teamInvites/{token} {
+      allow get: if signedIn();          // knowing the token IS the authorization
+      allow list: if false;              // no enumeration
+      allow create: if signedIn() && isTeamManager(request.resource.data.team)
+        && request.resource.data.keys().hasOnly(['team', 'teamName', 'role', 'createdAt'])
+        && request.resource.data.role in ['admin', 'member'];
+      // Deleted by a manager (revoke) or by its claimant (single-use burn).
+      allow delete: if signedIn() && (
+        isTeamManager(resource.data.team)
+        || get(/databases/$(database)/documents/inviteClaims/$(request.auth.uid)).data.token == token
+      );
+    }
+
+    // ── Invite claims (scratch doc: which token this user is redeeming) ──
+    match /inviteClaims/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // ── API key registry ──
+    match /apiKeys/{key} {
+      // Personal owner, or any member of the owning team, can see the app.
+      allow read: if signedIn() && (
+        resource.data.owner == request.auth.uid
+        || ('team' in resource.data && isTeamMember(resource.data.team))
+      );
+      allow delete: if signedIn() && canManageKeyData(resource.data);
+      // On create the plan is forced to 'free' — a paid plan can only be set
+      // server-side (Admin SDK), never self-assigned from the browser. A key
+      // created into a team requires manager rights on that team.
+      allow create: if signedIn()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.plan == 'free'
+        && request.resource.data.keys().hasAll(['owner', 'plan', 'createdAt'])
+        && ( !('team' in request.resource.data) || isTeamManager(request.resource.data.team) );
+      // On update, owner / plan / createdAt / team are IMMUTABLE (edit
+      // domains/appName only). This blocks self-escalating the plan,
+      // reassigning ownership, or moving a key between teams from the browser.
+      allow update: if signedIn()
+        && canManageKeyData(resource.data)
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.plan == resource.data.plan
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.get('team', '') == resource.data.get('team', '');
+    }
+
+    // ── Public key metadata (SDK license check + plan entitlements) ──
+    // The embed loader validates its API key against this BEFORE rendering
+    // (Adobe-style blocking) and reads the plan/features entitlements that
+    // gate editor features. Contains ONLY non-PII fields.
+    //
+    // BILLING INVARIANT: `plan` and `features` are what customers pay for, so
+    // the browser may never grant them — on create the plan can only be
+    // 'free' (and features can't be present at all); on update both must be
+    // identical to what's already stored. Paid plans/features are set
+    // exclusively via the Admin SDK (the Stripe webhook worker), which
+    // bypasses these rules. Writers = the key's personal owner or a team
+    // manager of the key's team.
+    match /keyMeta/{key} {
+      allow get: if true;                 // anonymous embeds must read it
+      allow list: if false;               // no key enumeration
+      allow create: if signedIn() && canManageKey(key)
+        && request.resource.data.keys().hasOnly(['domains', 'active', 'createdAt', 'plan'])
+        && request.resource.data.get('plan', 'free') == 'free';
+      allow update: if signedIn() && canManageKey(key)
+        && request.resource.data.keys().hasOnly(['domains', 'active', 'createdAt', 'plan', 'features'])
+        && request.resource.data.get('plan', 'free') == resource.data.get('plan', 'free')
+        && request.resource.data.get('features', []) == resource.data.get('features', []);
+      allow delete: if signedIn() && canManageKey(key);
+    }
+
+    // ── Per-key save counter ──
+    // The embed writes this anonymously, so treat it as hostile input: a write
+    // may bump `saves` by EXACTLY ONE (never jump — that stops one-shot billing
+    // inflation) and add AT MOST ONE `daily` bucket per write (stops one-shot
+    // document-bloat DoS). One save == one +1 write. NOTE: client metering is
+    // still replayable request-by-request; for billing-grade counts route saves
+    // through a server endpoint (window.KEYPDF_METER_URL) and set this to
+    // `if false`.
+    match /usage/{key} {
+      allow create: if
+        request.resource.data.keys().hasOnly(['saves', 'lastSaveAt', 'daily'])
+        && request.resource.data.saves == 1
+        && ( !('daily' in request.resource.data)
+             || (request.resource.data.daily is map && request.resource.data.daily.size() <= 1) );
+      allow update: if
+        request.resource.data.keys().hasOnly(['saves', 'lastSaveAt', 'daily'])
+        && request.resource.data.saves == resource.data.saves + 1
+        && ( !('daily' in request.resource.data)
+             || ( request.resource.data.daily is map
+                  && ( (!('daily' in resource.data) && request.resource.data.daily.size() <= 1)
+                       || ('daily' in resource.data && request.resource.data.daily.size() <= resource.data.daily.size() + 1) ) ) );
+      // The key's personal owner OR any member of its team may READ usage.
+      allow read: if signedIn()
+        && exists(/databases/$(database)/documents/apiKeys/$(key))
+        && ( get(/databases/$(database)/documents/apiKeys/$(key)).data.owner == request.auth.uid
+             || ('team' in get(/databases/$(database)/documents/apiKeys/$(key)).data
+                  && isTeamMember(get(/databases/$(database)/documents/apiKeys/$(key)).data.team)) );
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

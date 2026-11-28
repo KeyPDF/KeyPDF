@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyPDF vs Apryse WebViewer: In-Browser PDF Editing Compared (2026)</title>
+<meta name="description" content="An honest comparison of KeyPDF and Apryse WebViewer (formerly PDFTron) for embedding PDF viewing and editing in a web app: features, pricing transparency, integration effort, and when each is the right choice.">
+<link rel="canonical" href="https://enterprise.keypdf.net/keypdf-vs-apryse">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"KeyPDF","applicationCategory":"DeveloperApplication","operatingSystem":"Web","description":"Embeddable in-browser PDF editor SDK: edit existing text, annotate, redact, fill and create forms, reorder pages, OCR — fully client-side.","url":"https://enterprise.keypdf.net/","offers":{"@type":"Offer","price":"29","priceCurrency":"USD"}}
+</script>
+<style>
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#1f2937;background:#fff;line-height:1.65}
+  a{color:#2f6fe4;text-decoration:none}a:hover{text-decoration:underline}
+  .nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:#fff;border-bottom:1px solid #e7eaef}
+  .brand{font-weight:800;font-size:17px;letter-spacing:-.01em;color:#1f2937}.brand span{color:#2f6fe4}.brand small{font-weight:600;color:#8a94a6;font-size:12px;margin-left:6px}
+  .nav-actions{display:flex;gap:10px;align-items:center}
+  .btn{display:inline-block;padding:9px 18px;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer;border:0}
+  .btn-primary{background:#2f6fe4;color:#fff}.btn-primary:hover{background:#2563eb;text-decoration:none}
+  .btn-ghost{background:transparent;border:1px solid #d9dde3;color:#1f2937}.btn-ghost:hover{border-color:#2f6fe4;color:#2f6fe4;text-decoration:none}
+  main{max-width:820px;margin:0 auto;padding:48px 24px 40px}
+  h1{font-size:clamp(28px,4.5vw,40px);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px}
+  .lede{font-size:17px;color:#3f4a5c;margin:0 0 8px}
+  .meta{font-size:13px;color:#8a94a6;margin-bottom:22px}
+  .disclose{border:1px solid #e7eaef;background:#f7f8fa;border-radius:12px;padding:13px 18px;font-size:14px;color:#3f4a5c;margin:18px 0 28px}
+  h2{font-size:23px;letter-spacing:-.01em;margin:40px 0 10px}
+  h3{font-size:16.5px;margin:24px 0 6px}
+  p{margin:10px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0}
+  th,td{padding:9px 11px;border-bottom:1px solid #e7eaef;text-align:center;vertical-align:top}
+  th:first-child,td:first-child{text-align:left}
+  th{color:#8a94a6;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .y{color:#16a34a;font-weight:700}.n{color:#c4cad3}.p{color:#d97706;font-weight:600}
+  .snippet{background:#0f172a;color:#e6eaf0;border-radius:12px;padding:16px 18px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:14px 0}
+  ul{padding-left:22px}li{margin:6px 0;color:#3f4a5c}
+  .cta{background:#f0f5ff;border:1px solid #bfd7ff;border-radius:14px;padding:22px 24px;text-align:center;margin:36px 0}
+  .cta p{margin:0 0 14px;color:#1e3a8a}
+  .src{font-size:12.5px;color:#8a94a6}.src a{color:#8a94a6;text-decoration:underline}
+  .footer{border-top:1px solid #e7eaef;margin-top:56px;padding:24px;text-align:center;color:#8a94a6;font-size:13px}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="brand">Key<span>PDF</span> <small>Enterprise</small></div>
+  <div class="nav-actions">
+    <a class="btn btn-ghost" href="./pricing.html">Pricing</a>
+    <a class="btn btn-ghost" href="./docs.html">Docs</a>
+    <a class="btn btn-primary" href="./dashboard.html">Get started</a>
+  </div>
+</nav>
+
+<main>
+<h1>KeyPDF vs Apryse WebViewer</h1>
+<p class="lede">Both put a PDF editor inside your web app. Apryse is the broad, mature document platform; KeyPDF is the focused, self-serve PDF editor. Here's an honest breakdown of where each wins.</p>
+<p class="meta">Last updated July 2026 · pricing and feature claims cite each vendor's own documentation, linked in <a href="#sources">Sources</a>.</p>
+
+<div class="disclose"><b>Disclosure:</b> we build KeyPDF, so read accordingly. We've kept every claim about Apryse to what their own docs and pricing page state, we link the sources, and we say plainly where Apryse is the better choice.</div>
+
+<h2 id="glance">At a glance</h2>
+<table>
+  <tr><th>Capability</th><th>KeyPDF</th><th>Apryse WebViewer</th></tr>
+  <tr><td>View + annotate in browser</td><td><span class="y">✓ included</span></td><td><span class="y">✓ base package</span></td></tr>
+  <tr><td>Edit existing PDF text &amp; images (content editing)</td><td><span class="y">✓ included (Pro)</span></td><td><span class="p">paid add-on</span><sup><a href="#s1">1</a></sup></td></tr>
+  <tr><td>True redaction (content removed)</td><td><span class="y">✓ included (Pro)</span></td><td><span class="p">separate package license</span><sup><a href="#s2">2</a></sup></td></tr>
+  <tr><td>Form filling</td><td><span class="y">✓</span></td><td><span class="y">✓ base package</span></td></tr>
+  <tr><td>Form creation</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+  <tr><td>Page manipulation (reorder, merge, split…)</td><td><span class="y">✓ client-side</span></td><td><span class="y">✓ client-side</span></td></tr>
+  <tr><td>OCR for scanned pages</td><td><span class="y">✓ in the browser</span></td><td><span class="p">server-side module</span><sup><a href="#s3">3</a></sup></td></tr>
+  <tr><td>Cryptographic digital signatures</td><td><span class="n">— (e-signatures: draw / type / upload)</span></td><td><span class="p">paid add-on</span><sup><a href="#s4">4</a></sup></td></tr>
+  <tr><td>Office / CAD / video viewing in browser</td><td><span class="n">— (DOCX, EPUB, Markdown via import-convert)</span></td><td><span class="y">✓ native strength</span></td></tr>
+  <tr><td>Native mobile SDKs (iOS / Android)</td><td><span class="n">— web only (responsive)</span></td><td><span class="y">✓</span></td></tr>
+  <tr><td>Public pricing</td><td><span class="y">✓ $29 / $99 per app</span></td><td><span class="p">quote-based</span><sup><a href="#s5">5</a></sup></td></tr>
+  <tr><td>Self-serve production license</td><td><span class="y">✓ minutes, no sales call</span></td><td><span class="p">contact sales</span><sup><a href="#s6">6</a></sup></td></tr>
+  <tr><td>Integration</td><td>one script tag + publishable key</td><td>npm + deploy asset folder (~175&nbsp;MB, prunable)<sup><a href="#s7">7</a></sup></td></tr>
+  <tr><td>Free tier</td><td><span class="y">✓ (everything free during beta)</span></td><td>trial key for development</td></tr>
+</table>
+
+<h2 id="apryse-wins">Where Apryse genuinely wins</h2>
+<ul>
+  <li><b>Format breadth.</b> WebViewer renders PDF, Office, CAD, images and video in the browser — one viewer for a whole document ecosystem. KeyPDF is a PDF editor; other formats arrive via import-conversion, not native rendering.</li>
+  <li><b>Platform family.</b> Apryse ships native iOS, Android, server and even Salesforce SDKs off the same C++ core. If you need the same engine on five platforms, that's their pitch and it's a fair one.</li>
+  <li><b>Maturity.</b> The PDFTron core has been in production for two decades across very large deployments, with deployment options (pure client, hybrid server, custom server) documented in depth.</li>
+  <li><b>Cryptographic digital signatures.</b> Apryse offers a digital-signature add-on. KeyPDF's signatures are electronic (drawn, typed, or uploaded — placed as true vector art), not certificate-based signing.</li>
+</ul>
+
+<h2 id="keypdf-wins">Where KeyPDF wins</h2>
+<h3>Everything is included, not an add-on maze</h3>
+<p>With Apryse, the base license covers viewing, annotation, forms and search — then content editing, redaction, the DOCX editor and digital signatures are each separately licensed add-ons. Their content-editing docs state it plainly: <i>"Content editing is a new add-on that isn't part of existing license keys."</i><sup><a href="#s1">1</a></sup> KeyPDF Pro is one price and includes text editing, redaction, forms, signatures, page tools and OCR.</p>
+
+<h3>Public pricing, self-serve in minutes</h3>
+<p>Apryse's pricing page publishes a single figure — "entry-level packages from $1,500" — and is otherwise quote-based, with a commercial key requiring a sales conversation.<sup><a href="#s5">5</a>,<a href="#s6">6</a></sup> KeyPDF's <a href="./pricing.html">prices are public</a>: $29/mo Pro, $99/mo Business, per app. Create a key in the <a href="./dashboard.html">dashboard</a> and you're in production the same afternoon — you'll never talk to a sales sequence unless you want a contract.</p>
+
+<h3>Integration is one tag</h3>
+<div class="snippet">&lt;script type="module" src="https://keypdf.net/embed/keypdf-embed.js"&gt;&lt;/script&gt;
+
+&lt;keypdf-editor api-key="kp_pub_xxx" style="width:100%;height:800px"&gt;&lt;/keypdf-editor&gt;</div>
+<p>Apryse's npm setup requires copying the WebViewer asset folder into your public directory — around 175&nbsp;MB on your server per their optimization guide (users download only a subset, and Apryse provides a pruning script).<sup><a href="#s7">7</a></sup> It's manageable, documented work — but it's an integration project, not a paste.</p>
+
+<h3>OCR without a server</h3>
+<p>Apryse's OCR module runs on their Server SDK.<sup><a href="#s3">3</a></sup> KeyPDF OCRs scanned pages in the browser itself — consistent with a hard rule: <b>documents never leave the user's machine.</b> There is no KeyPDF server component to deploy, license or secure.</p>
+
+<h3>A failure mode that respects your users</h3>
+<p>If a KeyPDF license lapses, the editor keeps working under a "license inactive" watermark — your product never shows end users a broken box, and every license state emits a stable, documented error code (<a href="./docs.html#key">docs</a>).</p>
+
+<h2 id="choose">Which should you choose?</h2>
+<ul>
+  <li><b>Choose Apryse</b> if you need Office/CAD viewing in the same component, native mobile SDKs, or certificate-based digital signatures — and you have the budget cycle for quote-based licensing.</li>
+  <li><b>Choose KeyPDF</b> if the job is PDF editing in a web app — viewing, annotating, editing existing text, redaction, forms, OCR — and you value public pricing, a five-minute self-serve integration, and a strictly client-side privacy story.</li>
+</ul>
+
+<div class="cta">
+  <p><b>See it yourself in five minutes.</b> Everything is free during beta — no card, no call.</p>
+  <a class="btn btn-primary" href="./dashboard.html">Create a free API key</a>
+  &nbsp;<a class="btn btn-ghost" href="./docs.html">Read the docs</a>
+</div>
+
+<h2 id="faq">FAQ</h2>
+<h3>Does Apryse WebViewer edit PDF text in the browser?</h3>
+<p>Yes — WebViewer added WYSIWYG content editing (10.3+), running client-side. It's a separately licensed add-on on top of the base package, testable in demo mode.<sup><a href="#s1">1</a></sup> KeyPDF includes content editing in the Pro plan.</p>
+<h3>Is Apryse WebViewer free?</h3>
+<p>Development trials are free via a trial key; production use requires a commercial license arranged through sales.<sup><a href="#s6">6</a></sup> KeyPDF has a free tier, and during beta every feature is free.</p>
+<h3>Can either run fully client-side?</h3>
+<p>Both can render and edit client-side via WebAssembly. Apryse also offers optional server components (WebViewer Server, and OCR requires the server SDK). KeyPDF is client-side only — there is no server variant, by design.</p>
+<h3>Does KeyPDF have mobile SDKs?</h3>
+<p>No native iOS/Android SDKs — KeyPDF is web-only with a responsive mobile UI. If native mobile is a hard requirement, Apryse or <a href="./keypdf-vs-nutrient.html">Nutrient</a> fit better.</p>
+
+<h2 id="sources">Sources</h2>
+<p class="src" id="s1">1. Apryse docs — Edit PDF text: "Content editing is a new add-on that isn't part of existing license keys." <a href="https://docs.apryse.com/web/guides/edit/text-edit" rel="nofollow">docs.apryse.com/web/guides/edit/text-edit</a></p>
+<p class="src" id="s2">2. Apryse docs — Redaction: production requires the Redaction package license. <a href="https://docs.apryse.com/web/guides/redaction" rel="nofollow">docs.apryse.com/web/guides/redaction</a></p>
+<p class="src" id="s3">3. Apryse docs — OCR module (Server SDK add-on). <a href="https://docs.apryse.com/core/guides/ocr" rel="nofollow">docs.apryse.com/core/guides/ocr</a></p>
+<p class="src" id="s4">4. Apryse pricing — Digital Signatures listed among paid add-on modules. <a href="https://apryse.com/pricing" rel="nofollow">apryse.com/pricing</a></p>
+<p class="src" id="s5">5. Apryse pricing — quote-based; "entry-level packages from $1,500" (scope/period unstated on page). As of July 2026. <a href="https://apryse.com/pricing" rel="nofollow">apryse.com/pricing</a></p>
+<p class="src" id="s6">6. Apryse FAQ — commercial license key required for production; contact sales to purchase. <a href="https://docs.apryse.com/web/faq/add-license" rel="nofollow">docs.apryse.com/web/faq/add-license</a></p>
+<p class="src" id="s7">7. Apryse docs — Optimizing the lib folder (~175&nbsp;MB served assets; official pruning script). <a href="https://docs.apryse.com/web/guides/optimizing-lib-folder" rel="nofollow">docs.apryse.com/web/guides/optimizing-lib-folder</a></p>
+<p class="src">Trademarks belong to their owners; Apryse® and PDFTron® are trademarks of Apryse Group. Spot an inaccuracy? <a href="mailto:hi@keypdf.net">hi@keypdf.net</a> — we'll fix it.</p>
+
+<p style="margin-top:28px"><b>Related:</b> <a href="./keypdf-vs-nutrient.html">KeyPDF vs Nutrient (PSPDFKit)</a> · <a href="./pdf-sdk-alternatives.html">Best PDF SDK alternatives in 2026</a> · <a href="./pricing.html">KeyPDF pricing</a></p>
+</main>
+
+<div class="footer">
+  KeyPDF Enterprise · <a href="./index.html">Overview</a> · <a href="./pricing.html">Pricing</a> · <a href="./docs.html">Docs</a> · <a href="./dashboard.html">Dashboard</a>
+</div>
+</body>
+</html>

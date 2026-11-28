@@ -1,0 +1,30 @@
+import puppeteer from 'puppeteer';
+import { readFileSync } from 'node:fs';
+const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'], protocolTimeout: 500000 });
+const page = await browser.newPage();
+await page.setViewport({ width: 1200, height: 500, deviceScaleFactor: 2 });
+await page.goto('http://localhost:8000/final.html', { waitUntil: 'networkidle2', timeout: 60000 });
+await page.waitForFunction(() => typeof window.__pdfLoadBytes === 'function', { timeout: 30000 });
+await page.evaluate(async (b64) => {
+  const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  await window.__pdfLoadBytes(bytes, 'png.pdf');
+}, readFileSync('/tmp/pngtext.pdf').toString('base64'));
+await page.waitForFunction(() => document.querySelectorAll('.pdf-page canvas').length > 0, { timeout: 120000 });
+await new Promise(r => setTimeout(r, 3000));
+await page.evaluate(() => { window.__pdfJsonPageEditor.enter().catch(() => {}); });
+await page.waitForFunction(() => document.querySelectorAll('.json-page-host .json-edit-textbox').length > 0, { timeout: 400000, polling: 2000 });
+await new Promise(r => setTimeout(r, 5000));
+await page.evaluate(() => {
+  const d = document.createElement('div');
+  d.id = 'fontprobe';
+  d.style.cssText = 'position:fixed;left:20px;top:20px;z-index:99999;background:#fff;padding:20px;font-family:OCRScanFont1;font-size:63px;color:#111;line-height:1.4;';
+  d.textContent = 'm image mmm';
+  document.body.appendChild(d);
+});
+await new Promise(r => setTimeout(r, 1200));
+const el = await page.$('#fontprobe');
+const bb = await el.boundingBox();
+await page.screenshot({ path: '/tmp/fontprobe-m.png', clip: bb });
+console.log('saved /tmp/fontprobe-m.png');
+await browser.close();

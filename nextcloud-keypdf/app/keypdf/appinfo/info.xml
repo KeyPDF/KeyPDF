@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>keypdf</id>
+    <name>KeyPDF Editor</name>
+    <summary>Edit PDF files in place with the KeyPDF editor and save back to Nextcloud.</summary>
+    <description><![CDATA[
+Opens PDF files stored in Nextcloud inside the embedded KeyPDF editor. Users can edit
+existing text, annotate, redact, fill forms and reorganise pages, then save the result
+straight back to the same file in their Nextcloud. The editor runs client-side; file
+bytes are read from and written to Nextcloud through this app's own authenticated
+endpoints, never uploaded to a third party.
+    ]]></description>
+    <version>1.0.4</version>
+    <licence>agpl</licence>
+    <author mail="tim111@duck.com">KeyPDF Integration</author>
+    <namespace>KeyPDF</namespace>
+    <category>files</category>
+    <category>office</category>
+    <bugs>https://keypdf.net</bugs>
+    <dependencies>
+        <nextcloud min-version="27" max-version="28"/>
+    </dependencies>
+</info>

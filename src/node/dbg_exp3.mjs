@@ -1,0 +1,22 @@
+import puppeteer from 'puppeteer';
+import { readFileSync, writeFileSync } from 'node:fs';
+const b=await puppeteer.launch({headless:'new',args:['--no-sandbox','--js-flags=--max-old-space-size=2048']});
+const p=await b.newPage(); p.on('pageerror',()=>{});
+await p.goto('http://127.0.0.1:8000/',{waitUntil:'networkidle2'});
+await p.waitForFunction(()=>typeof window.__pdfToPostScript==='function');
+const bytes=Array.from(readFileSync('/tmp/a1.pdf'));
+const res=await p.evaluate(async(bb)=>{
+  window.__KP_PS_RGBA=true;
+  await window.__pdfLoadBytes(new Uint8Array(bb),'x.pdf');
+  let t0=Date.now(); while(!document.querySelector('.pdf-page canvas')&&Date.now()-t0<30000)await new Promise(r=>setTimeout(r,200));
+  await new Promise(r=>setTimeout(r,700));
+  const psU8=await window.__pdfToPostScript();
+  let ps='';const CH=0x8000;for(let i=0;i<psU8.length;i+=CH)ps+=String.fromCharCode.apply(null,psU8.subarray(i,i+CH));
+  return {ps64:btoa(ps)};
+},bytes);
+const ps=Buffer.from(res.ps64,'base64');
+writeFileSync('/tmp/a1d.ps',ps);
+const txt=ps.toString('latin1');
+console.log('showpages:',(txt.match(/showpage/g)||[]).length,'size',ps.length);
+console.log('blue "0 0 1 setrgbcolor":',(txt.match(/0 0 1 setrgbcolor/g)||[]).length,'shfill:',(txt.match(/shfill/g)||[]).length,'yellow 0.988:',txt.includes('0.988'));
+await b.close();

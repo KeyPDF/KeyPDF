@@ -1,0 +1,46 @@
+{
+  "name": "@keypdf/sdk",
+  "version": "1.0.0",
+  "description": "KeyPDF — embeddable client-side PDF editor SDK. View, edit, annotate, redact, and process PDFs entirely in the browser.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./widgets": "./dist/widgets.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": true,
+  "keywords": [
+    "pdf",
+    "pdf-editor",
+    "pdf-viewer",
+    "pdf-sdk",
+    "annotate",
+    "redact",
+    "webcomponent",
+    "client-side"
+  ],
+  "homepage": "https://enterprise.keypdf.net/docs.html",
+  "author": "KeyPDF",
+  "license": "SEE LICENSE AT https://keypdf.net/terms-of-service.html",
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}

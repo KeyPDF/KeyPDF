@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  body {
+    width: 240px;
+    margin: 0;
+    padding: 14px;
+    font: 13px/1.4 system-ui, sans-serif;
+    background: #14181f;
+    color: #e5e9f0;
+  }
+  .brand { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+  .brand b { color: #5b8def; }
+  button {
+    display: block;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #2f6fe4;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #2563eb; }
+  button.secondary { background: transparent; border: 1px solid #2f6fe4; color: #5b8def; }
+  button.secondary:hover { background: #2f6fe4; color: #fff; }
+  button:disabled { opacity: .4; cursor: default; }
+  .opts {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #2a313d;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: #9aa5b5;
+    cursor: pointer;
+  }
+  #status { color: #9aa5b5; font-size: 12px; min-height: 16px; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <div class="brand">Key<b>PDF</b></div>
+  <button id="editCurrent" disabled>Edit this PDF</button>
+  <button id="openApp" class="secondary">Open KeyPDF</button>
+  <div class="opts">
+    <label><input type="checkbox" id="autoOpen"> Open PDFs in KeyPDF automatically</label>
+  </div>
+  <div id="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>
