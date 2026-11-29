@@ -7,6 +7,8 @@ small Rust→WASM core).
 
 **Try it at [keypdf.net](https://keypdf.net)**, no install or signup needed.
 
+![KeyPDF — edit and redact a PDF right in your browser](https://raw.githubusercontent.com/yasirwhite/opendemo-media/main/KeyPDF-KeyPDF/keypdf-demo.gif)
+
 ## Run
 
 ```sh
